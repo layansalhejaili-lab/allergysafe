@@ -1,0 +1,35 @@
+{
+  "name": "allergysafe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AllergySafe by team MindLink - AI418 M3 recipe allergen prototype",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src",
+    "check:urls": "vitest run scripts --reporter=verbose"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.0",
+    "cheerio": "1.2.0",
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.0"
+  }
+}

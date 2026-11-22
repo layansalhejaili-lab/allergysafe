@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+.vercel
+# Course PDFs contain student IDs; keep them out of the repository.
+references/
+
+# Local tool settings (machine-specific paths)
+.claude/
+*.tsbuildinfo
+next-env.d.ts

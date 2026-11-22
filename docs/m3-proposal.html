@@ -1,0 +1,398 @@
+<title>AllergySafe M3 Proposal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700&family=Archivo:wght@500;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Kufi+Arabic:wght@500;700&display=swap">
+<style>
+/* Layout: single reading column (max 980px) with full-width mockup rows that stack at phone width. */
+:root{
+  --bg:#f6f7f5; --surface:#ffffff; --fg:#1b2320; --muted:#56625d; --line:#d9dfdb;
+  --accent:#1f6b50; --accent-soft:#e3efe8; --warn:#9a4a07; --warn-soft:#fdf0e1; --bad:#a1261c; --bad-soft:#fbe9e7;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121715; --surface:#1a211e; --fg:#e7ece9; --muted:#a3b0aa; --line:#2e3834;
+  --accent:#7fd1ae; --accent-soft:#1f3329; --warn:#f2b46b; --warn-soft:#3a2a17; --bad:#f09a90; --bad-soft:#3b1f1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121715; --surface:#1a211e; --fg:#e7ece9; --muted:#a3b0aa; --line:#2e3834;
+  --accent:#7fd1ae; --accent-soft:#1f3329; --warn:#f2b46b; --warn-soft:#3a2a17; --bad:#f09a90; --bad-soft:#3b1f1c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15.5px;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2.1rem} h2{font-size:1.45rem;margin-top:56px;padding-top:20px;border-top:1px solid var(--line)} h3{font-size:1.1rem;margin-top:24px}
+p{margin:10px 0;max-width:68ch} a{color:var(--accent)}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.status{display:inline-flex;gap:8px;align-items:center;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:4px 12px;font-weight:600;font-size:.85rem;margin-top:12px}
+.lead{font-size:1.05rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+.tbl{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-dec{background:var(--warn-soft);color:var(--warn)} .t-ok{background:var(--accent-soft);color:var(--accent)} .t-risk{background:var(--bad-soft);color:var(--bad)}
+ul,ol{padding-left:1.3em;margin:8px 0} li{margin:4px 0;max-width:70ch}
+code{font-size:.85em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:14px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.note h3{margin-top:0}
+.dir{margin-top:28px}
+.dir-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline}
+.rec{background:var(--accent);color:var(--bg);font-weight:700;font-size:.75rem;padding:3px 10px;border-radius:999px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.sw{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.sw i{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);display:block}
+.mockrow{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-top:14px}
+.mockcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cap{font-size:.78rem;color:var(--muted)}
+.scroll{overflow-x:auto;max-width:100%;padding-bottom:6px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- Direction A: Fresh Pantry ---------- */
+.A{--a-bg:#f4f8f5;--a-card:#ffffff;--a-ink:#17241e;--a-mut:#4d5c55;--a-green:#246b51;--a-sage:#d5e7d8;--a-amber:#b45309;--a-amber-bg:#fff4e5;--a-red:#b42318;--a-red-bg:#fdecea;font-family:"Outfit",system-ui,sans-serif;color:var(--a-ink)}
+.phone{width:300px;flex:none;border-radius:28px;border:8px solid #22302a;overflow:hidden;background:var(--a-bg);box-shadow:0 10px 30px rgb(0 0 0 / .15)}
+.A .top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--a-card);border-bottom:1px solid #e1e9e4}
+.A .ava{width:32px;height:32px;border-radius:50%;background:var(--a-sage);display:grid;place-items:center}
+.A .brand{font-weight:700;color:var(--a-green);font-size:15px}
+.A .lang{font-family:"IBM Plex Sans Arabic",sans-serif;border:1.5px solid var(--a-green);color:var(--a-green);border-radius:8px;padding:0 8px;font-size:13px;font-weight:600}
+.A .body{padding:14px;display:flex;flex-direction:column;gap:10px}
+.A .rt{font-size:18px;font-weight:700;line-height:1.2}
+.A .src{font-size:11px;color:var(--a-mut)}
+.A .prof{display:flex;gap:6px;align-items:center;font-size:12px;flex-wrap:wrap}
+.A .chip{background:var(--a-sage);color:#1d4d3a;border-radius:999px;padding:2px 9px;font-weight:600;font-size:11.5px}
+.A .warn{background:var(--a-amber-bg);border:1.5px solid var(--a-amber);border-radius:12px;padding:10px;font-size:12.5px;display:flex;gap:8px;color:#5a2a03}
+.A .ing{background:var(--a-card);border-radius:12px;padding:4px 10px;font-size:12.5px}
+.A .ing div{display:flex;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid #edf1ee;align-items:center}
+.A .ing div:last-child{border:0}
+.A .f-bad{background:var(--a-red-bg);color:var(--a-red);font-weight:600;font-size:10.5px;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.A .f-chk{background:var(--a-amber-bg);color:#7a3a05;font-weight:600;font-size:10.5px;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.A .sub{background:var(--a-card);border-radius:12px;padding:10px;font-size:12.5px;border:1px dashed #9fbfae}
+.A .unv{font-size:10px;font-weight:700;letter-spacing:.06em;background:#22302a;color:#fff;padding:1px 6px;border-radius:4px}
+.A .btns{display:flex;gap:6px;margin-top:8px}
+.A .b1{background:var(--a-green);color:#fff;border-radius:10px;padding:7px 10px;font-weight:600;font-size:12px;text-align:center;flex:1}
+.A .b2{border:1.5px solid var(--a-green);color:var(--a-green);border-radius:10px;padding:6px 10px;font-weight:600;font-size:12px;text-align:center}
+.A .tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--a-card);border-top:1px solid #e1e9e4;font-size:10.5px;text-align:center;color:var(--a-mut)}
+.A .tabs span{padding:8px 0}
+.A .tabs .on{color:var(--a-green);font-weight:700}
+.A .fab{align-self:flex-end;background:#22302a;color:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600}
+.desk{width:680px;flex:none;border-radius:12px;border:1px solid #c9d4ce;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0 / .12)}
+.A.desk{display:grid;grid-template-columns:150px 1fr 220px;background:var(--a-bg);min-height:400px}
+.A .side{background:#22302a;color:#d8e6de;padding:14px 12px;font-size:12.5px;display:flex;flex-direction:column;gap:8px}
+.A .side b{color:#fff;font-size:14px;margin-bottom:8px}
+.A .side .on{background:#2f4a3e;border-radius:8px;padding:4px 8px;color:#fff}
+.A .side span{padding:4px 8px}
+.A .main{padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.A .chat{background:var(--a-card);border-left:1px solid #e1e9e4;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:11.5px}
+.A .chat h4{margin:0;font-size:13px}
+.A .me{align-self:flex-end;background:var(--a-green);color:#fff;border-radius:12px 12px 2px 12px;padding:6px 9px;max-width:85%}
+.A .bot{background:#eef4f0;border-radius:12px 12px 12px 2px;padding:7px 9px}
+.A .lab{display:inline-block;font-size:9.5px;font-weight:700;border-radius:4px;padding:0 5px;margin-bottom:2px}
+.A .l-src{background:var(--a-sage);color:#1d4d3a}.A .l-sug{background:#22302a;color:#fff}.A .l-unk{background:var(--a-amber-bg);color:#7a3a05;border:1px solid var(--a-amber)}
+.A .mini{display:flex;gap:4px;margin-top:4px}
+.A .mini span{border:1px solid #9fbfae;border-radius:6px;padding:0 5px;font-size:10px;color:#1d4d3a}
+.A .input{border:1.5px solid #c5d6cc;border-radius:10px;padding:6px 8px;color:var(--a-mut);margin-top:auto}
+.ar{direction:rtl;text-align:right}
+.A .ar{font-family:"IBM Plex Sans Arabic",sans-serif}
+
+/* ---------- Direction B: Label Lens ---------- */
+.B{--b-paper:#ffffff;--b-ink:#0d0d0d;--b-mut:#4a4a4a;--b-blue:#1a4fd6;--b-haz:#c2410c;--b-haz-bg:#fff1e6;--b-ok:#0f766e;font-family:"Inter",system-ui,sans-serif;color:var(--b-ink)}
+.B.phone{background:var(--b-paper);border-color:#0d0d0d}
+.B .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:3px solid var(--b-ink)}
+.B .brand{font-family:"Archivo",sans-serif;font-weight:900;font-size:16px;letter-spacing:-.01em}
+.B .ico{width:30px;height:30px;border:2px solid var(--b-ink);border-radius:6px;display:grid;place-items:center}
+.B .body{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.B .rt{font-family:"Archivo",sans-serif;font-weight:800;font-size:19px;line-height:1.15}
+.B .label{border:2.5px solid var(--b-ink);padding:6px 8px;font-size:12px}
+.B .label .h{font-family:"Archivo",sans-serif;font-weight:900;font-size:17px;border-bottom:7px solid var(--b-ink);padding-bottom:2px}
+.B .label .row{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--b-ink);padding:4px 0;align-items:center}
+.B .label .row:last-child{border:0}
+.B .contains{background:var(--b-ink);color:#fff;padding:6px 8px;font-weight:700;font-size:12px;letter-spacing:.02em}
+.B .hz{border:2px solid var(--b-haz);background:var(--b-haz-bg);color:#7c2d12;font-weight:700;font-size:10.5px;padding:0 5px;white-space:nowrap}
+.B .ck{border:2px dashed var(--b-haz);color:#7c2d12;font-weight:700;font-size:10.5px;padding:0 5px;white-space:nowrap}
+.B .ticket{border:2px dashed var(--b-ink);padding:8px;font-size:12px}
+.B .ticket b{font-family:"Archivo",sans-serif}
+.B .unv{background:var(--b-haz);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:1px 6px}
+.B .cta{background:var(--b-blue);color:#fff;font-weight:700;text-align:center;padding:10px;font-size:13px}
+.B .sheet{border-top:3px solid var(--b-ink);padding:8px 14px 12px;font-size:12px;background:#f3f3f3}
+.B .sheet .grab{width:40px;height:4px;background:#999;margin:0 auto 6px;border-radius:2px}
+.B.desk{background:var(--b-paper);border:2px solid var(--b-ink);min-height:400px;display:flex;flex-direction:column}
+.B .nav{display:flex;gap:16px;align-items:center;padding:10px 16px;border-bottom:3px solid var(--b-ink);font-size:12.5px;font-weight:600}
+.B .nav .on{border-bottom:3px solid var(--b-blue);color:var(--b-blue)}
+.B .cols{display:grid;grid-template-columns:1fr 1fr 190px;flex:1}
+.B .col{padding:12px 14px;border-right:1px solid var(--b-ink);font-size:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.B .col:last-child{border:0;background:#f3f3f3}
+.B .col h4{margin:0;font-family:"Archivo",sans-serif;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.B del{color:#6b6b6b} .B ins{text-decoration:none;background:#e8efff;border-bottom:2px solid var(--b-blue)}
+.B .ar{font-family:"Noto Kufi Arabic",sans-serif}
+.B .msg{background:#fff;border:1.5px solid var(--b-ink);padding:5px 7px}
+.B .msg.me{background:var(--b-ink);color:#fff;align-self:flex-end}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">AI418 · Milestone 3 · Team MindLink</div>
+  <h1>AllergySafe M3 build proposal</h1>
+  <p class="lead">Design directions, technical plan and test plan for the working hi‑fi website (M3 Parts 1–2). Nothing has been coded yet.</p>
+  <div class="status">⏸ Waiting for team approval · prepared 22 Nov 2026 · report due 29 Nov 2026</div>
+
+  <h2>1 · What I reviewed</h2>
+  <div class="grid2">
+    <div class="note"><h3>Read in full</h3>
+      <ul>
+        <li><code>SPEC.md</code>, <code>CLAUDE.md</code></li>
+        <li><code>references/AI418_M3_Assignment.pdf</code> (8 pages, incl. rubric and SUS)</li>
+        <li><code>references/AI418_M2_MindLink.pdf</code> (16 pages: personas Farah and Lena, R1–R7, task flow, 9 rationale rows, M3 tasks)</li>
+        <li><code>references/G09_MindLink_M2_Feedback.pdf</code> (86.5/100; marks lost on M3 plan, callouts, a11y evidence)</li>
+        <li>All 14 images in <code>screenshots/</code></li>
+      </ul></div>
+    <div class="note"><h3>Missing or not found</h3>
+      <ul>
+        <li>No screenshots for <b>A2 Log In</b> or <b>A3 Account Settings</b> (expected; spec says design them fresh).</li>
+        <li>No M1 success criteria document. M3 tasks must each cite one (feedback point 6), so the team needs to supply them for Part 3.</li>
+        <li>The spec’s suggested filenames (<code>S1_Allergy_Profile.png</code> …) are not used; the folder uses <code>s1</code>–<code>s14</code>, mapped in section 4 below.</li>
+      </ul></div>
+  </div>
+
+  <h2>2 · Gaps and conflicts</h2>
+  <p>Items marked <span class="tag t-dec">Decide</span> need a team answer before or during the build. The others have a recommended default I will follow unless you object.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Issue</th><th>Where it comes from</th><th>Recommendation</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Product name.</b> Your message and the wireframes say “AllergySafe”; SPEC.md and the M2 report title say “MindLink”.</td><td>Prompt, s1/s2 vs SPEC §1</td><td><span class="tag t-dec">Decide</span> Product = <b>AllergySafe</b>, team = MindLink, shown as “AllergySafe by MindLink”.</td></tr>
+      <tr><td>2</td><td><b>Three screen numberings.</b> M2 report: S6 = History, S7 = Saved, Arabic = “S3 Arabic”. SPEC: S6 = Arabic, S7 = History, S8 = Saved. Screenshot files: s1–s14 in a third order.</td><td>M2 Figs 1–9, SPEC §2, screenshots/</td><td>Use SPEC IDs in the app and report, and publish a mapping table (section 4) so M2 figure references stay valid.</td></tr>
+      <tr><td>3</td><td><b>Brand-specific replacements vs safety rules.</b> R4 and Lena’s persona want brand names (e.g. Galaxy). CLAUDE.md forbids claiming a brand is safe, and some chocolate brands carry nut “may contain” warnings.</td><td>M2 R4, CLAUDE.md rule 5</td><td>System proposes <b>generic</b> swaps only, all labelled UNVERIFIED. The user can type their own trusted brand into a saved preference; the app shows it as “your choice, not checked by AllergySafe”.</td></tr>
+      <tr><td>4</td><td><b>Public link + paid API key.</b> The brief says never put an API key in the prototype link; the spec requires a real model for chat.</td><td>M3 brief p.7, SPEC §6</td><td>Key lives only in server environment variables. Chat requires login, is rate-limited per account, and the Anthropic workspace gets a monthly spend cap. <span class="tag t-dec">Decide</span> who creates the key and pays.</td></tr>
+      <tr><td>5</td><td><b>Arabic digits vs recipe quantities.</b> Brief asks for Arabic digits and dates; SPEC says don’t mangle URLs and quantities. Extracted recipes are mostly English text.</td><td>M3 brief Part 1.4, SPEC §2 S6</td><td><span class="tag t-dec">Decide</span> Arabic UI uses Arabic‑Indic digits (٣) and Arabic dates. Ingredient lines stay as published in the source, isolated with <code>&lt;bdi&gt;</code> so they read correctly inside RTL. Allergen names, warnings and swaps are fully Arabic.</td></tr>
+      <tr><td>6</td><td><b>“Other” allergy is free text.</b> Rules can only match allergens they know.</td><td>SPEC §2 A1</td><td>Built-in dictionary covers the 14 major allergen groups (incl. peanut, tree nuts, soy, sesame, fish, shellfish). An unknown “Other” entry produces an honest <i>“We can’t check ‘lupin’ automatically. Review every ingredient.”</i> warning — the adaptive layer’s built-in uncertain case.</td></tr>
+      <tr><td>7</td><td><b>Nutrition and instructions.</b> M1 outcome promises “accurate nutritional values”; Farah wants a fully rewritten recipe.</td><td>M2 Part 0 §2, P1-2</td><td>No nutrition recalculation (stated on S4). Instructions are rewritten by deterministic term replacement with each change highlighted; steps where a swap may change method (e.g. whipping egg whites) get a “method may need adjusting” note. No AI-written cooking steps.</td></tr>
+      <tr><td>8</td><td><b>Many sites block server fetches</b> (bot protection, paywalls).</td><td>SPEC §4</td><td>Detect and report “This site refused automated access” on S5. No bypassing. Test candidates (to be verified, not promised): BBC Good Food, Taming Twins, Serious Eats, Budget Bytes, King Arthur Baking.</td></tr>
+      <tr><td>9</td><td><b>Email confirmation and participant privacy.</b> Real sign-up asks for an email; the study must not record names.</td><td>SPEC §7, brief Part 3</td><td><span class="tag t-dec">Decide</span> For the study, participants register with a pseudonym (“U1”) and a team-made test email; email confirmation off during the study week. The name field accepts any display name.</td></tr>
+      <tr><td>10</td><td><b>Voice.</b> The brief “strongly recommends” voice; SPEC and CLAUDE.md say don’t add it.</td><td>Brief p.2, SPEC §6</td><td>Follow SPEC: text chat only. Report answers “No; text chat is used”.</td></tr>
+      <tr><td>11</td><td><b>s14 “Try Invalid URL (Demo)” button.</b></td><td>screenshots/s14</td><td>Keep as a small “See what happens with a broken link” helper that submits a genuinely invalid URL through the real pipeline — useful for the video, not a fake.</td></tr>
+      <tr><td>12</td><td><b>Timeline risk.</b> 7 days remain, and five participant sessions plus three fixes must happen after the build.</td><td>Brief due date</td><td><span class="tag t-risk">Risk</span> Build must be study-ready by <b>Wed 25 Nov evening</b>. Plan in section 7.</td></tr>
+      <tr><td>13</td><td>SPEC has two sections numbered “8”, and §9 lists Part 1 rubric bullets that match the brief. No impact on build.</td><td>SPEC</td><td>Fix numbering when SPEC.md is attached to Appendix A.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>3 · Two visual directions</h2>
+  <p>Both mockups show the same screen (S3 analysis, phone) and the desktop analysis view with chat. The recipe, quantities and profile are <b>illustrative only</b>; the real app fills them from the submitted URL and the signed-in account.</p>
+
+  <!-- Direction A -->
+  <section class="dir" aria-labelledby="dirA">
+    <div class="dir-head"><h3 id="dirA">Direction A · Fresh Pantry</h3><span class="rec">Recommended</span></div>
+    <p>Calm, friendly kitchen app. Forest green and sage from the spec palette on a cool off‑white, rounded cards, Outfit for type with IBM Plex Sans Arabic. Phone uses a bottom tab bar (Analyze, History, Saved, Account) with the profile button at the upper left; desktop uses a left sidebar and keeps chat open in a right-hand panel beside the recipe.</p>
+    <div class="swatches">
+      <span class="sw"><i style="background:#246b51"></i>Forest #246B51</span>
+      <span class="sw"><i style="background:#d5e7d8"></i>Sage #D5E7D8</span>
+      <span class="sw"><i style="background:#f4f8f5"></i>Mist #F4F8F5</span>
+      <span class="sw"><i style="background:#b45309"></i>Amber #B45309</span>
+      <span class="sw"><i style="background:#b42318"></i>Allergen red #B42318</span>
+      <span class="sw"><i style="background:#22302a"></i>Ink #22302A</span>
+    </div>
+    <div class="scroll"><div class="mockrow">
+      <div class="mockcol">
+        <div class="A phone" role="img" aria-label="Direction A phone mockup of the analysis screen">
+          <div class="top">
+            <span class="ava" title="Account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d4d3a" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+            <span class="brand">AllergySafe</span><span class="lang">عربي</span>
+          </div>
+          <div class="body">
+            <div><div class="rt">Banana bread with chocolate chips</div><div class="src">example.com/banana-bread · extracted 22 Nov</div></div>
+            <div class="prof">Checking for: <span class="chip">Dairy</span><span class="chip">Eggs</span><span style="text-decoration:underline;color:#246b51">Edit</span></div>
+            <div class="warn"><b aria-hidden="true">⚠</b><span><b>2 ingredients likely contain your allergens.</b> 1 needs a label check.</span></div>
+            <div class="ing">
+              <div><span>115 g butter</span><span class="f-bad">✕ Dairy</span></div>
+              <div><span>2 large eggs</span><span class="f-bad">✕ Eggs</span></div>
+              <div><span>100 g chocolate chips</span><span class="f-chk">? Check label</span></div>
+              <div><span>250 g plain flour</span><span style="color:#4d5c55;font-size:10.5px">No match</span></div>
+            </div>
+            <div class="sub"><span class="unv">UNVERIFIED</span> <span class="chip">★ Your saved swap</span>
+              <div style="margin-top:6px"><b>Butter →</b> plant-based baking block</div>
+              <div style="font-size:11px;color:#4d5c55">Check the full label, cross-contact warnings and manufacturer info.</div>
+              <div class="btns"><span class="b1">Use this</span><span class="b2">Reject</span></div></div>
+            <span class="fab">💬 Ask about this recipe</span>
+            <span class="b1">View modified recipe</span>
+          </div>
+          <div class="tabs"><span class="on">Analyze</span><span>History</span><span>Saved</span><span>Account</span></div>
+        </div>
+        <span class="cap">Phone · S3 analysis</span>
+      </div>
+      <div class="mockcol">
+        <div class="A desk" role="img" aria-label="Direction A desktop mockup with chat panel">
+          <div class="side"><b>AllergySafe</b><span class="on">Analyze recipe</span><span>History</span><span>Saved swaps</span><span>Account</span><span style="margin-top:auto" class="ar">العربية</span></div>
+          <div class="main">
+            <div class="rt">Banana bread with chocolate chips</div>
+            <div class="warn"><b aria-hidden="true">⚠</b><span><b>Potential allergens for your profile:</b> butter (Dairy), eggs (Eggs). Chocolate chips: brand not stated — check the label.</span></div>
+            <div class="ing">
+              <div><span>115 g butter</span><span class="f-bad">✕ Dairy</span></div>
+              <div><span>2 large eggs</span><span class="f-bad">✕ Eggs</span></div>
+              <div><span>100 g chocolate chips</span><span class="f-chk">? Check label</span></div>
+            </div>
+            <div class="ar" style="background:#fff;border-radius:12px;padding:10px;font-size:12.5px">
+              <b>تحذير:</b> يُرجَّح أن مكوّنَين يحتويان على مسبّبات حساسيتك، ومكوّن واحد يحتاج إلى التحقق من الملصق. <span class="unv" style="font-family:Outfit">غير مُتحقَّق منه</span>
+            </div>
+          </div>
+          <div class="chat">
+            <h4>Ask about this recipe</h4>
+            <div class="me">Can I skip the eggs?</div>
+            <div class="bot"><span class="lab l-src">From the recipe</span><br>The recipe uses 2 large eggs in step 2. <br><span class="lab l-sug">Suggestion · unverified</span><br>A flax “egg” is a common swap; texture may be denser.</div>
+            <div class="me">Are the chips dairy-free?</div>
+            <div class="bot"><span class="lab l-unk">Not sure</span><br>The recipe doesn’t name a brand, so I can’t tell. Check the label for milk.
+              <div class="mini"><span>That’s wrong</span><span>Rephrase</span><span>Retry</span></div></div>
+            <div class="input">Type a question…</div>
+          </div>
+        </div>
+        <span class="cap">Laptop · S3 with conversational panel (Arabic snippet shows the RTL treatment)</span>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- Direction B -->
+  <section class="dir" aria-labelledby="dirB">
+    <div class="dir-head"><h3 id="dirB">Direction B · Label Lens</h3></div>
+    <p>Borrows the visual language of a printed food label: black rules, a bold “CONTAINS” bar, hazard-orange flags, and a blue action colour. Archivo for headings, Inter for text, Noto Kufi Arabic. Very high contrast and memorable. Phone opens chat as a bottom sheet; desktop puts original and proposed recipe side by side as a diff with a narrow chat column.</p>
+    <div class="swatches">
+      <span class="sw"><i style="background:#0d0d0d"></i>Ink #0D0D0D</span>
+      <span class="sw"><i style="background:#ffffff"></i>Paper #FFFFFF</span>
+      <span class="sw"><i style="background:#1a4fd6"></i>Action blue #1A4FD6</span>
+      <span class="sw"><i style="background:#c2410c"></i>Hazard #C2410C</span>
+      <span class="sw"><i style="background:#0f766e"></i>Teal #0F766E</span>
+    </div>
+    <div class="scroll"><div class="mockrow">
+      <div class="mockcol">
+        <div class="B phone" role="img" aria-label="Direction B phone mockup of the analysis screen">
+          <div class="top"><span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="2.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="brand">ALLERGYSAFE</span><span class="ico ar" style="font-size:12px;font-weight:700">ع</span></div>
+          <div class="body">
+            <div class="rt">Banana bread with chocolate chips</div>
+            <div class="contains">⚠ CONTAINS FOR YOUR PROFILE: MILK · EGG</div>
+            <div class="label">
+              <div class="h">Ingredient check</div>
+              <div class="row"><span>115 g butter</span><span class="hz">MILK</span></div>
+              <div class="row"><span>2 large eggs</span><span class="hz">EGG</span></div>
+              <div class="row"><span>100 g chocolate chips</span><span class="ck">CHECK LABEL</span></div>
+              <div class="row"><span>250 g plain flour</span><span style="color:#4a4a4a">—</span></div>
+            </div>
+            <div class="ticket"><span class="unv">UNVERIFIED</span><br><b>Butter → plant-based block</b><br><span style="color:#4a4a4a;font-size:11px">Check full label, cross-contact and maker info.</span></div>
+            <div class="cta">View modified recipe →</div>
+          </div>
+          <div class="sheet"><div class="grab"></div><b>Ask about this recipe</b> · tap to open</div>
+        </div>
+        <span class="cap">Phone · S3 analysis</span>
+      </div>
+      <div class="mockcol">
+        <div class="B desk" role="img" aria-label="Direction B desktop mockup with recipe diff">
+          <div class="nav"><span class="brand" style="font-family:Archivo;font-weight:900">ALLERGYSAFE</span><span class="on">Analyze</span><span>History</span><span>Saved</span><span>Account</span><span style="margin-left:auto" class="ar">العربية</span></div>
+          <div class="cols">
+            <div class="col"><h4>Original</h4><span>115 g butter <span class="hz">MILK</span></span><span>2 large eggs <span class="hz">EGG</span></span><span>100 g chocolate chips <span class="ck">CHECK</span></span><span>250 g plain flour</span></div>
+            <div class="col"><h4>Proposed <span class="unv">UNVERIFIED</span></h4><span><del>115 g butter</del> <ins>115 g plant-based block</ins></span><span><del>2 large eggs</del> <ins>2 flax “eggs”</ins></span><span>100 g chocolate chips — <i>check label</i></span><span>250 g plain flour</span>
+              <div class="ar" style="border-top:2px solid #0d0d0d;padding-top:6px;margin-top:4px"><b>تحذير:</b> قد تحتوي الوصفة على الحليب والبيض حسب ملفك.</div></div>
+            <div class="col"><h4>Chat</h4><div class="msg me">Can I skip the eggs?</div><div class="msg"><b>From recipe:</b> 2 eggs, step 2.<br><b>Unverified:</b> flax egg.</div><div class="msg" style="border-style:dashed">Not sure about chip brand. <u>That’s wrong</u></div></div>
+          </div>
+        </div>
+        <span class="cap">Laptop · S4-style side-by-side diff with chat column</span>
+      </div>
+    </div></div>
+  </section>
+
+  <h3>Why I recommend Fresh Pantry</h3>
+  <ul>
+    <li>It matches the palette the team already put in SPEC.md, so contrast can be verified quickly against known values.</li>
+    <li>Softer surfaces suit Farah reading while cooking and keep Dark Mode comfortable; Label Lens is striking but heavy rules get busy at A+ text sizes.</li>
+    <li>The persistent chat panel on desktop makes the conversational layer visible in the video without extra taps.</li>
+    <li>Worth borrowing from B: the side-by-side <b>Original vs Proposed</b> diff for S4 on wide screens. It directly answers Farah’s P1-2 confusion.</li>
+  </ul>
+
+  <h2>4 · Screen map</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>ID</th><th>Screen</th><th>M2 figure / screenshot</th><th>Status in M3</th></tr></thead>
+    <tbody>
+      <tr><td>W1</td><td>Welcome · Create account / Log in</td><td>s1</td><td><span class="tag t-ok">New</span></td></tr>
+      <tr><td>A1</td><td>Create account + allergy checkboxes (Gluten, Hazelnut, Dairy, Eggs, Other…)</td><td>M2 Fig 1 (S1) · s2</td><td>Extends M2 S1; restores the “Other” field missing from s2</td></tr>
+      <tr><td>A2</td><td>Log in with recoverable errors</td><td>—</td><td><span class="tag t-ok">New</span></td></tr>
+      <tr><td>A3</td><td>Account settings: name, email, allergies, personalisation on/off, language, dark mode, log out</td><td>—</td><td><span class="tag t-ok">New</span> · absorbs M2 S1 editing</td></tr>
+      <tr><td>S2</td><td>Recipe URL input, profile button upper-left</td><td>M2 Fig 2 · s3, s14</td><td>Kept; adds profile summary and “why you see this” note from s14</td></tr>
+      <tr><td>S3</td><td>English allergen analysis + swaps + chat entry</td><td>M2 Fig 3 · s4</td><td>Kept; real data</td></tr>
+      <tr><td>S4</td><td>Modified recipe, Dark Mode, A+ / A−</td><td>M2 Figs 5, 8 · s5, s9–s11</td><td>Kept; changes highlighted, limits explained</td></tr>
+      <tr><td>S5</td><td>Recipe link error with specific cause, Try again, Back</td><td>M2 Fig 6 · s6</td><td>Kept; five distinct error types</td></tr>
+      <tr><td>S6</td><td>Arabic RTL analysis</td><td>M2 Fig 4 (“S3 Arabic”) · s7, s12</td><td>Renumbered per SPEC</td></tr>
+      <tr><td>S7</td><td>Recipe history (real, empty for new accounts)</td><td>M2 Fig 7 (was “S6”) · s8</td><td>Renumbered per SPEC</td></tr>
+      <tr><td>S8</td><td>Saved replacement preferences</td><td>M2 Fig 9 (was “S7”) · s13</td><td>Renumbered per SPEC</td></tr>
+      <tr><td>C1</td><td>Recipe chat (panel on desktop, sheet on phone)</td><td>Task-flow “Conversational (M3)” box</td><td><span class="tag t-ok">New</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>5 · Technology stack</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>App</td><td>Next.js (App Router) + TypeScript</td><td>One codebase for pages and server routes, so recipe fetching and the API key stay server-side.</td></tr>
+      <tr><td>Styling</td><td>Tailwind CSS with design tokens, logical properties (<code>ms-/me-</code>) for automatic RTL mirroring</td><td>Mobile-first breakpoints; dark mode via a <code>data-theme</code> attribute.</td></tr>
+      <tr><td>Auth + data</td><td>Supabase Auth and Postgres with Row-Level Security</td><td>Trusted provider hashes passwords; sessions in HttpOnly cookies; each user can read only their own profile, history and preferences. Free tier is enough.</td></tr>
+      <tr><td>Extraction</td><td>Server route using <code>fetch</code> + <code>cheerio</code> to read schema.org/Recipe JSON-LD, then Microdata</td><td>Works on most major recipe sites without guessing from page text.</td></tr>
+      <tr><td>Adaptive AI</td><td>Rule engine in TypeScript (allergen dictionary, synonyms, “may contain” terms, swap table, preference ranking)</td><td>Transparent and unit-testable. Reported honestly as rule-based, not a trained model.</td></tr>
+      <tr><td>Conversational AI</td><td>Anthropic Claude API via the official <code>@anthropic-ai/sdk</code>, streaming, server route only. Default model <code>claude-opus-5-5</code> at low effort; the team may choose <code>claude-haiku-5-5</code> to cut cost.</td><td>Rough cost on Opus 5.5 ($4 / $20 per million tokens): about 2 cents per chat turn with a recipe in context, so roughly $10 for 500 turns. Haiku 5.5 is about 40× cheaper.</td></tr>
+      <tr><td>i18n</td><td>Dictionary-based EN/AR strings, <code>/en</code> and <code>/ar</code> routes setting <code>lang</code> and <code>dir</code>; <code>Intl</code> for Arabic dates and digits</td><td>Whole app is bilingual, S6 is the graded key screen.</td></tr>
+      <tr><td>Hosting</td><td>Vercel (free tier), public URL</td><td>Open-to-anyone link; secrets in Vercel environment variables only.</td></tr>
+      <tr><td>Testing</td><td>Vitest (rules, parser), Playwright (end-to-end at 375 / 768 / 1440 px), axe-core (accessibility)</td><td>Gives reproducible evidence for the report instead of “pass”.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>6 · How the core features work</h2>
+  <div class="grid2">
+    <div class="note"><h3>Recipe URL extraction</h3>
+      <ol>
+        <li>Validate: http(s) only, well-formed, not an internal or private IP address (prevents server-side request abuse).</li>
+        <li>Fetch server-side with a 10 s timeout, size limit and redirect limit, honest User-Agent; respect <code>robots.txt</code>.</li>
+        <li>Parse JSON-LD <code>@type: Recipe</code> (including <code>@graph</code> nesting), then Microdata. Keep title, ingredients, instructions, yield, image, source URL exactly as published.</li>
+        <li>No recipe found → S5 with a specific reason: <i>invalid link</i>, <i>site unreachable</i>, <i>site refused access</i>, <i>page isn’t a recipe</i>, <i>recipe data incomplete</i>, <i>network problem</i>. The URL stays in the field for editing and retry.</li>
+        <li>Never substitute a sample recipe; never fill in missing fields.</li>
+      </ol></div>
+    <div class="note"><h3>Accounts and security</h3>
+      <ul>
+        <li>Supabase email + password sign-up (A1) and log-in (A2); passwords never touch our database or browser storage.</li>
+        <li>Tables: <code>profiles</code> (display name, allergies, other text, settings), <code>analyses</code> (recipe snapshot, findings, date), <code>preferences</code> (ingredient → chosen swap, enabled flag), <code>chat_usage</code> (rate limit).</li>
+        <li>Row-Level Security on every table; protected routes redirect to A2.</li>
+        <li>Chat prompts contain the recipe and allergy list only — never name or email.</li>
+      </ul></div>
+    <div class="note"><h3>AI layer 1 · Adaptive (rule-based)</h3>
+      <ul>
+        <li><b>Inputs:</b> current allergies (incl. “Other”), saved swaps, personalisation toggle, recipe ingredients.</li>
+        <li><b>Outputs that change the interface:</b> which ingredients are flagged and how strongly (✕ likely, ? check label, ! can’t check), warning text, swap order (saved swap first with ★), S2 profile summary.</li>
+        <li><b>Proof:</b> same recipe with a Dairy profile vs a Gluten profile gives different flags and swaps; recorded as two reproducible test cases.</li>
+        <li><b>Wrong / unsure:</b> “may contain” items, unbranded chocolate, stock, pesto, unknown “Other” allergens get “Suitability not verified…” warnings.</li>
+        <li><b>User correction:</b> Reject a swap (next option shown, rejection remembered), “Report a missed ingredient” to add a manual flag, edit allergies from S3 and re-run, turn personalisation off in A3, delete saved swaps in S8.</li>
+      </ul></div>
+    <div class="note"><h3>AI layer 2 · Conversational (Claude API)</h3>
+      <ul>
+        <li>Server sends the extracted recipe (numbered ingredients and steps), the rule findings and the allergy list as context, with instructions to answer only from that and to say when it can’t.</li>
+        <li>Each answer carries a label: <b>From the recipe</b>, <b>Suggestion · unverified</b> or <b>Not sure</b>, so source facts and generated ideas look different.</li>
+        <li><b>User correction:</b> “That’s wrong” opens a short correction box that is sent back as context; edit and resend the last question; retry; clear or close the chat.</li>
+        <li><b>Failure:</b> if the API is down or the limit is reached, the panel says so plainly. No canned replies pretend to be the model.</li>
+      </ul></div>
+  </div>
+
+  <h2>7 · Build and test plan</h2>
+  <p>Each phase ends with a deploy to the public URL, a short test pass and a git commit, so the team can review one working slice at a time.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>When</th><th>Phase</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td>Sun 22</td><td>0 · Approval</td><td>Direction, name and decisions in section 8 confirmed. Supabase project, Anthropic key and Vercel account created by the team.</td></tr>
+      <tr><td>Mon 23</td><td>1 · Shell + accounts: W1, A1, A2, A3, S2, theme, EN/AR switch</td><td>Register → S2, log out, log in, wrong password shows recoverable error; profile edit saves; deployed link opens in a private window.</td></tr>
+      <tr><td>Mon 23</td><td>2 · Extraction + S5</td><td>Two real recipes from different sites match their source; one blocked or non-recipe page and one malformed URL reach the right S5 message; retry works.</td></tr>
+      <tr><td>Tue 24</td><td>3 · Rule engine, S3, S4, S7, S8 (Adaptive layer)</td><td>Same recipe gives different results for Dairy vs Gluten profiles; save/remove swap updates S8 and re-orders S3; history lists real analyses and reopens them; A+/A− and Dark Mode work on S4.</td></tr>
+      <tr><td>Wed 25</td><td>4 · Chat + S6 Arabic</td><td>A grounded answer, an unanswerable question with “Not sure”, and a correction round-trip all work; S6 passes RTL check in both directions.</td></tr>
+      <tr><td>Wed 25</td><td>5 · Full verification + README</td><td>Playwright runs at 375 / 768 / 1440; keyboard-only path completes; axe shows no serious issues; contrast measured. Results and failures logged with screenshots. <b>Freeze for study.</b></td></tr>
+      <tr><td>Thu 26 – Fri 27</td><td>Team study (not code)</td><td>Five real participants, three tasks without control names, SUS. I can draft task scripts from M2 Part 6 for you to edit.</td></tr>
+      <tr><td>Sat 28</td><td>6 · Fix three observed problems</td><td>Before/after screenshots; link updated.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Throughout, I’ll keep <code>docs/DEVLOG.md</code> recording what was generated, what the team changed by hand, and the prompts, for Appendix A.</p>
+
+  <h2>8 · Decisions I need from the team</h2>
+  <ol>
+    <li><b>Visual direction:</b> A Fresh Pantry (recommended), B Label Lens, or A with B’s S4 diff.</li>
+    <li><b>Product name:</b> “AllergySafe by MindLink”?</li>
+    <li><b>API key and model:</b> who creates the Anthropic key and spend cap; Opus 5.5 (default) or Haiku 5.5 (cheaper).</li>
+    <li><b>Arabic numbers:</b> Arabic‑Indic digits in the UI with recipe lines kept as published?</li>
+    <li><b>Study accounts:</b> pseudonyms and team test emails, email confirmation off for the study week?</li>
+    <li><b>Accounts to set up:</b> GitHub repo (private), Supabase and Vercel. You create them and add secrets yourselves; I never need to see passwords or keys.</li>
+  </ol>
+</div>
