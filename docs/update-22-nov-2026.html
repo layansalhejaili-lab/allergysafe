@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AllergySafe Update, 22 Nov</title>
+<style>
+  :root {
+    --bg: #f7f8f4; --card: #ffffff; --text: #1d2a22; --muted: #55635a;
+    --accent: #2f7a4f; --accent-soft: #e3f1e8; --warn: #9a5b00; --warn-soft: #fff3dc;
+    --border: #d9e0d9; --code: #eef2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121815; --card: #1b231f; --text: #e6ede8; --muted: #a6b3ab;
+      --accent: #7fd1a0; --accent-soft: #1f3a2b; --warn: #f2c26b; --warn-soft: #3a2e17;
+      --border: #2e3a33; --code: #24302a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121815; --card: #1b231f; --text: #e6ede8; --muted: #a6b3ab;
+    --accent: #7fd1a0; --accent-soft: #1f3a2b; --warn: #f2c26b; --warn-soft: #3a2e17;
+    --border: #2e3a33; --code: #24302a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  header p { color: var(--muted); margin-top: 4px; }
+  h1 { font-size: 1.8rem; margin: 0; line-height: 1.25; }
+  h2 { font-size: 1.25rem; margin: 0 0 12px; display: flex; gap: 10px; align-items: baseline; }
+  h2 .num {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none;
+    border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .95rem;
+  }
+  h3 { font-size: 1rem; margin: 20px 0 6px; }
+  section {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 20px 8px; margin-top: 20px;
+  }
+  .lead {
+    background: var(--accent-soft); border-radius: 14px; padding: 16px 20px; margin-top: 20px;
+  }
+  .note {
+    background: var(--warn-soft); color: var(--text); border-inline-start: 4px solid var(--warn);
+    border-radius: 8px; padding: 10px 14px; margin: 12px 0 16px;
+  }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+  ul, ol { padding-inline-start: 22px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: .95rem; }
+  th, td { text-align: start; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .ok { color: var(--accent); font-weight: 600; }
+  .bad { color: var(--warn); font-weight: 600; }
+  bdi { unicode-bidi: isolate; }
+  footer { color: var(--muted); font-size: .9rem; margin-top: 28px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>AllergySafe: chat, translation and Arabic recipe fixes</h1>
+    <p>Team MindLink · AI418 M3 · update of 22 Nov 2026</p>
+  </header>
+
+  <div class="lead">
+    Arabic recipes now get their allergens flagged, and the chat works without an API key through a
+    disclosed <strong>Wizard of Oz</strong> mode. Translating the recipe's own text is built but can't be
+    tested until a Claude API key is added.
+  </div>
+
+  <section>
+    <h2><span class="num">1</span>Why the conversational AI wasn't working</h2>
+    <p>The code was fine. The chat needs a <strong>Claude API key</strong> in <code>.env.local</code>, and none is
+      set, so it stayed switched off rather than showing made-up answers.</p>
+    <p>A real AI connection is possible and cheap: buy the smallest credit amount in the Anthropic Console
+      (see <code>docs/SETUP.md</code>, section 1). The same key also turns on recipe translation (part 2).
+      Estimated cost with Claude Haiku 5.5 is about $0.0005–$0.0009 per question.</p>
+
+    <h3>Wizard of Oz is now built in</h3>
+    <p>The chat works without a key. It was tested in two browser tabs:</p>
+    <ol>
+      <li>In the chat, the participant asked “Is the dark chocolate safe for my dairy allergy?” about an analysed cookie recipe.</li>
+      <li>The question appeared in the team console at <code>/wizard</code> (PIN protected), with the recipe, the allergy list and the flagged ingredients.</li>
+      <li>The “wizard” replied with a <em>From the recipe</em> part and a <em>Not sure</em> part.</li>
+      <li>Within about 3 seconds the answer reached the participant's chat, with <strong>That's wrong / Edit question / Retry</strong> working as they do with the AI.</li>
+    </ol>
+    <h3>How to run a session</h3>
+    <ul>
+      <li>Run the app on the study laptop with <code>npm run dev</code>.</li>
+      <li>The team PIN is saved in <code>.env.local</code>, which Git ignores. Don't share it outside the team.</li>
+      <li>On a second device on the same Wi-Fi, open the laptop's network address followed by <code>/wizard</code> (for example <code>http://172.20.10.4:3000/wizard</code>) and enter the PIN.</li>
+      <li>Answer only from the recipe shown, never say a product is safe, and use “Not sure” when the recipe doesn't say.</li>
+    </ul>
+    <div class="note">
+      The chat shows “Prototype assistant”, never “Claude”. Wizard of Oz is allowed only if you
+      <strong>declare it in M3 Part 2</strong> and debrief each participant afterwards. It works only when the
+      app runs on the study laptop, not reliably on Vercel.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>Translating the whole page</h2>
+    <ul>
+      <li><strong>Interface:</strong> every label, button and message switches between English and Arabic. A check of the Arabic page found no English labels left.</li>
+      <li><strong>Recipe text:</strong> the title, ingredients and steps come from the website, so translating them needs an AI model and uses the Claude key. With a key, an Arabic recipe in the English interface (or the reverse) is translated automatically, labelled “Machine translation”, and has a <strong>Show original</strong> button.</li>
+      <li>Allergens are always checked on the <strong>original</strong> wording, never on the translation.</li>
+      <li><strong>Without a key:</strong> a banner says the recipe stays in its original language.</li>
+    </ul>
+    <div class="note">Recipe-text translation is <strong>untested</strong> until a key is added.</div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>Arabic recipes not detecting allergens</h2>
+    <p>There were two causes, and both are fixed.</p>
+    <h3>The allergen word lists were English only</h3>
+    <ul>
+      <li>Arabic words were added for all 15 allergen groups.</li>
+      <li>Matching handles attached و/ب/ال, so <bdi lang="ar" dir="rtl">والزبدة</bdi> and <bdi lang="ar" dir="rtl">بالبيض</bdi> are recognised. It ignores spelling variants and diacritics.</li>
+      <li>It avoids look-alikes: <bdi lang="ar" dir="rtl">بيضاء</bdi> (white) is not eggs, and <bdi lang="ar" dir="rtl">جوز الهند</bdi> (coconut) is not a tree nut.</li>
+    </ul>
+    <h3>Most Arabic recipe sites don't publish standard recipe data</h3>
+    <p>Extraction failed before checking even started. AllergySafe now also reads pages laid out with an
+      <bdi lang="ar" dir="rtl">المكونات</bdi> (ingredients) list and a <bdi lang="ar" dir="rtl">طريقة التحضير</bdi> (method) list,
+      and shows a note asking the user to compare with the original.</p>
+
+    <h3>Tested on real sites</h3>
+    <table>
+      <thead><tr><th scope="col">Site</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Mawdoo3 (plain cake)</td><td class="ok">Extracted: flour, milk, eggs, cream flagged; baking powder “check label”</td></tr>
+        <tr><td><a href="https://www.edarabia.com/ar/?p=969">Edarabia</a></td><td class="ok">Extracted: flour, milk, egg, butter flagged</td></tr>
+        <tr><td><a href="https://al-ain.com/article/how-make-tea-cake">Al-Ain (tea cake)</a></td><td class="ok">Extracted: butter, eggs, flour, milk flagged; baking powder “check label”</td></tr>
+        <tr><td>Puck Arabia (chocolate chip cookies)</td><td class="ok">Butter, egg, flour flagged; dark chocolate “check label”. One missed baking-powder spelling was then added.</td></tr>
+        <tr><td>Atyab Tabkha, Cookpad</td><td class="bad">Block automated readers; reported as blocked, not bypassed</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>Checks and what's still open</h2>
+    <ul>
+      <li><span class="ok">Pass:</span> 39 / 39 unit tests, type check and production build.</li>
+      <li><span class="ok">Pass:</span> browser checks of Arabic detection, the Wizard of Oz round trip and the Arabic interface.</li>
+      <li><span class="bad">Not verified:</span> real AI answers and recipe translation (need <code>ANTHROPIC_API_KEY</code>), the public Vercel link, a full keyboard-only pass and a screen-reader pass.</li>
+      <li>Nothing has been committed or pushed to GitHub yet.</li>
+    </ul>
+    <p>Full results: <code>docs/TEST-RESULTS.md</code> (Run 3). Appendix A entry: <code>docs/DEVLOG.md</code>.</p>
+  </section>
+
+  <footer>AllergySafe is an educational hi-fi prototype. It flags <em>potential</em> allergens only and cannot confirm that any food or product is safe.</footer>
+</main>
+</body>
+</html>

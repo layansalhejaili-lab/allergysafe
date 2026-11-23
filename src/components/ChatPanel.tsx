@@ -22,7 +22,10 @@ let nextId = 1;
  * floating button as a full-screen sheet. Every answer is labelled as recipe fact,
  * unverified suggestion or "not sure", and every answer can be corrected, edited or retried.
  */
-export function ChatPanel({ analysisId, s, enabled }: { analysisId: string; s: ChatStrings; enabled: boolean }) {
+/** What the server needs to ground answers: the saved recipe, allergy list and swap choices (never the name). */
+export type ChatContext = Record<string, unknown>;
+
+export function ChatPanel({ context, s, enabled }: { context: () => ChatContext; s: ChatStrings; enabled: boolean }) {
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -61,6 +64,20 @@ export function ChatPanel({ analysisId, s, enabled }: { analysisId: string; s: C
       .map((m) => (m.role === "user" ? { role: "user" as const, text: m.text } : { role: "assistant" as const, text: m.parts.map((p) => `[${p.label}] ${p.text}`).join("\n") }));
   }
 
+  /** Wizard of Oz mode: poll until a study team member answers (up to 3 minutes). */
+  async function waitForAnswer(id: string): Promise<{ answer?: { parts: Part[] }; error?: string }> {
+    const deadline = Date.now() + 180_000;
+    while (Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const r = await fetch(`/api/chat?pending=${encodeURIComponent(id)}`, { cache: "no-store" }).catch(() => null);
+      if (!r) continue;
+      const d = await r.json().catch(() => ({}));
+      if (d.answer) return d;
+      if (r.status === 404) return { error: "upstream" };
+    }
+    return { error: "timeout" };
+  }
+
   async function send(list: Msg[]) {
     setMsgs(list);
     setBusy(true);
@@ -68,10 +85,11 @@ export function ChatPanel({ analysisId, s, enabled }: { analysisId: string; s: C
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ analysisId, messages: historyFrom(list) }),
+        body: JSON.stringify({ ...context(), messages: historyFrom(list) }),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.answer) {
+      let data = await res.json().catch(() => ({}));
+      if (res.status === 202 && data.pendingId) data = await waitForAnswer(data.pendingId);
+      if (!data.answer) {
         setMsgs([...list, { id: nextId++, role: "error", kind: data.error ?? "upstream" }]);
       } else {
         setMsgs([...list, { id: nextId++, role: "assistant", parts: data.answer.parts }]);
@@ -231,7 +249,7 @@ export function ChatPanel({ analysisId, s, enabled }: { analysisId: string; s: C
               <Icon name="send" className="flip" />
             </button>
           </div>
-          <p className="small muted">{s.modelNote}</p>
+          {enabled && <p className="small muted">{s.modelNote}</p>}
         </form>
       </section>
     </>

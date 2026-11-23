@@ -6,7 +6,11 @@ import { Icon } from "./Icon";
 import { TextSizeControls, ThemeSwitch } from "./DisplayControls";
 
 /** S4 — Modified recipe with Dark Mode and A+ / A− controls. */
-export function ModifiedView({ t, locale, recipe, modified, backHref }: { t: Dict; locale: Locale; recipe: Recipe; modified: ModifiedRecipe; backHref: string }) {
+export function ModifiedView({ t, locale, recipe, modified, backHref, display, translationBar }: {
+  t: Dict; locale: Locale; recipe: Recipe; modified: ModifiedRecipe; backHref: string;
+  display?: { title: string; ingredients: string[]; instructions: string[] } | null;
+  translationBar?: React.ReactNode;
+}) {
   const m = t.modified;
   const sections = recipe.instructionSections ?? {};
   return (
@@ -21,12 +25,14 @@ export function ModifiedView({ t, locale, recipe, modified, backHref }: { t: Dic
 
       <header className="page-head">
         <span className="tag tag-unverified" style={{ alignSelf: "flex-start" }}>{t.analysis.unverified}</span>
-        <h1>{m.title}: <bdi>{recipe.title}</bdi></h1>
+        <h1>{m.title}: <bdi>{display?.title ?? recipe.title}</bdi></h1>
         <p className="sub">
           {t.analysis.source}:{" "}
           <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer nofollow"><bdi>{recipe.siteName}</bdi> <Icon name="external" size={14} /></a>
         </p>
       </header>
+
+      {translationBar}
 
       <div className="notice notice-warn">
         <Icon name="alert" size={22} label="⚠" />
@@ -36,7 +42,7 @@ export function ModifiedView({ t, locale, recipe, modified, backHref }: { t: Dic
         </div>
       </div>
 
-      <div className="row small" aria-label="Legend">
+      <div className="row small" role="group" aria-label={`${m.legendOriginal} / ${m.legendProposed}`}>
         <span className="diff"><del>{m.legendOriginal}</del></span>
         <span className="diff"><ins>{m.legendProposed}</ins></span>
       </div>
@@ -50,7 +56,7 @@ export function ModifiedView({ t, locale, recipe, modified, backHref }: { t: Dic
               <li key={ing.index}>
                 {ing.proposed ? (
                   <>
-                    <span><del><bdi>{ing.original}</bdi></del></span>
+                    <span><del><bdi>{display?.ingredients[ing.index] ?? ing.original}</bdi></del></span>
                     <span>
                       <Icon name="arrowRight" size={14} className="flip" />{" "}
                       <ins><bdi>{ing.proposed}</bdi></ins>
@@ -60,7 +66,7 @@ export function ModifiedView({ t, locale, recipe, modified, backHref }: { t: Dic
                   </>
                 ) : (
                   <span className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap", alignItems: "flex-start" }}>
-                    <bdi>{ing.original}</bdi>
+                    <bdi>{display?.ingredients[ing.index] ?? ing.original}</bdi>
                     {ing.unresolved && <span className="tag tag-likely">✕ {t.analysis.likely}</span>}
                     {ing.status === "check" && <span className="tag tag-check">? {t.analysis.check}</span>}
                   </span>
@@ -77,7 +83,7 @@ export function ModifiedView({ t, locale, recipe, modified, backHref }: { t: Dic
           ) : (
             <ol className="steps-list">
               {modified.steps.map((s) => (
-                <StepItem key={s.index} label={sections[String(s.index)]} step={s} changedText={m.stepChanged} />
+                <StepItem key={s.index} label={sections[String(s.index)]} step={s} changedText={m.stepChanged} translated={display?.instructions[s.index]} />
               ))}
             </ol>
           )}
@@ -99,7 +105,21 @@ export function ModifiedView({ t, locale, recipe, modified, backHref }: { t: Dic
   );
 }
 
-function StepItem({ step, label, changedText }: { step: ModifiedRecipe["steps"][number]; label?: string; changedText: string }) {
+function StepItem({ step, label, changedText, translated }: { step: ModifiedRecipe["steps"][number]; label?: string; changedText: string; translated?: string }) {
+  if (translated !== undefined) {
+    // Translated text can't be diffed word-by-word, so list this step's swaps under it instead.
+    const swaps = step.segments.flatMap((sg) => ("from" in sg ? [sg.to] : []));
+    return (
+      <li className={step.changed ? "changed" : undefined} value={step.index + 1}>
+        <bdi dir="auto" style={{ display: "block" }}>{translated}</bdi>
+        {swaps.length > 0 && (
+          <span className="small" style={{ display: "block", marginTop: 4 }}>
+            <ins>{[...new Set(swaps)].join(" · ")}</ins> <span className="sr-only">({changedText})</span>
+          </span>
+        )}
+      </li>
+    );
+  }
   return (
     <>
       {label && <li className="section-label" aria-hidden="false" value={step.index + 1} style={{ listStyle: "none" }}><bdi>{label}</bdi></li>}

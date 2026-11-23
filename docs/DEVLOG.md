@@ -59,6 +59,98 @@ Keep adding entries. Teammates should record their own manual edits here with th
 
 **Manual changes by the team:** *(fill in)*
 
+### Prompt 3 (GitHub; verbatim): “Yes, push it”
+
+**Agent output**
+- Made the first commit (`1f6abef`).
+- Installed the GitHub CLI into `~/.local/bin` (checksum verified).
+- Created the private repository `layansalhejaili-lab/allergysafe` and pushed `main`.
+
+**Manual:** the team member signed in to GitHub in the browser themselves (device code).
+
+### Prompt 4 (verbatim, summarised in the transcript): set up Supabase and remove the duplicate warning
+
+**Agent output**
+- Replaced two identical “Supabase not configured” warnings with one user-facing message and disabled the form while accounts were unavailable.
+- Wrote Supabase setup steps.
+
+**Superseded** by Prompt 5 before Supabase was connected.
+
+### Prompt 5 (verbatim, first lines): switch to a simpler prototype
+
+> For AI418 M3, AllergySafe is a working Hi-Fi (High-Fidelity) Prototype, not a production-ready commercial website. … 1. Remove the Supabase dependency for this prototype. 2. Simplify the account system … 3. Use browser `localStorage` … 4. Do not require real email addresses, passwords, or account authentication. … 9. Clearly document the simplified local profile system as a prototype feature, not real authentication. …
+
+**Team decision (manual)**
+- Replaced real accounts with local device profiles.
+- This changed CLAUDE.md rule 6 and SPEC §2/§7; the agent added dated notes to both, and the team should review them.
+
+**Agent output**
+- **Removed:** Supabase (packages, schema, middleware, server actions, log-in and sign-up routes) and the dev-only preview page.
+- **Added `src/lib/store.ts`:** `localStorage` store for several profiles, per-profile history (max 40) and preferences, with a warning when the browser blocks storage.
+- **New screens:**
+  - W1: Create profile / Continue, with a profile chooser when several profiles exist;
+  - A1: name + allergies;
+  - A3: edit profile, personalisation, display, language, switch profile, delete profile with in-page confirmation.
+- **Server work reduced to two endpoints:**
+  - `/api/extract` (recipe extraction);
+  - `/api/chat` (Claude API), now sent the recipe and allergy list from the browser and recomputing findings itself.
+  - Both have a same-origin check and a per-IP rate limit.
+- **Converted screens:** S2–S8 now read and write local data. The adaptive rules and chat behaviour are unchanged.
+- **Tested:** full workflow in the browser, axe scans, curl checks and a production build ([TEST-RESULTS.md](TEST-RESULTS.md), Run 2).
+
+**Problems found and fixed during testing**
+- A test script submitted the header language form instead of the profile form. This was a test mistake, not an app bug.
+- Leftover “account” wording on S7 and S2 was changed to “profile” in English and Arabic.
+
+**Not yet done:** the chat has not been tested with a real Claude API key.
+
+### Prompt 6 (verbatim)
+
+> first why dose the comuncation ai layer do not work , and if there is no way to make it connected to real ai agent, how can we make it as the wizard of oz method, second translate every thing in the page when switched the language if Arabic make it in English and vice versa, also when Arabic recipe entered it doesn't detect any allergen although they exists
+
+**Diagnosis**
+- **Chat:** no `ANTHROPIC_API_KEY` was configured, so the chat was intentionally off.
+- **Arabic recipes, cause 1:** the allergen dictionary had English words only.
+- **Arabic recipes, cause 2:** most Arabic recipe sites tested don't publish schema.org recipe data, so extraction failed before detection started.
+
+**Agent output**
+- **Arabic allergen detection:**
+  - Arabic words added for all 15 allergen groups;
+  - matching folds diacritics and hamza/ة/ى and handles attached و/ف/ب/ل/ك + ال;
+  - exceptions such as coconut, nutmeg and coconut milk;
+  - 10 new unit tests.
+- **Extraction fallback:** reads "المكونات / Ingredients" and "طريقة التحضير / Method" headings with lists. It requires both, and S3 shows a note when it is used.
+- **Disclosed Wizard of Oz:**
+  - chat modes ai / wizard / off;
+  - server-memory question queue;
+  - PIN-protected `/wizard` console with recipe context, labelled reply parts and templates;
+  - the participant chat polls for the answer and shows "Prototype assistant".
+- **Translation:**
+  - `/api/translate` (Claude) translates the recipe text when its language differs from the interface;
+  - cached per recipe, labelled, with "Show original";
+  - honest banner when there is no key;
+  - allergen rules still use the original text.
+- **Also translated:** history titles and the S4 legend label.
+- **Tested:** browser and live checks ([TEST-RESULTS.md](TEST-RESULTS.md), Run 3).
+
+**Team decision still needed (manual):** use a real Claude key (recommended; needed for translation) or run the chat as Wizard of Oz, and declare it in Part 2.
+
+### Prompt 7 (verbatim)
+
+> no send me the website in HTML file that i can download and present
+
+**Agent response:** explained that one downloaded HTML file has no server, so it can't fetch recipe links or run the chat. Offered three options; the team chose **"Clickable offline demo"**.
+
+**Agent output**
+- `offline/`: a separate build (`npm run build:offline`) that bundles the **real** screens and allergen rules with esbuild into one self-contained file, `offline/AllergySafe-offline-demo.html` (~400 KB).
+- Server-only pieces are swapped for small offline stand-ins:
+  - `next/link` and `next/navigation` become a hash router;
+  - the language switch uses localStorage instead of a cookie;
+  - link analysis can open only three recipes captured from real sites by the app's own extractor on 22 Nov 2026 (Taming Twins Nutella cake, Budget Bytes Cajun pasta, Al-Ain Arabic tea cake). Any other valid link goes to S5 with "This demo file can't open new links". A sample recipe is never shown in place of a different link.
+- Chat and translation are off in the file, with an on-screen explanation. A banner on every screen says it is an offline demo.
+- Fix found while testing: the chat footer named "Claude Haiku 5.5" even when the chat was off. It is now shown only when the chat is connected (also on the live site).
+- **Tested:** see [TEST-RESULTS.md](TEST-RESULTS.md), Run 4.
+
 ## Appendix A: the five most important prompts
 
-Pick the five most important prompts from the transcript and paste them **verbatim** (not shortened like above). Candidates so far: Prompt 1 (plan), Prompt 2 (build).
+Pick the five most important prompts from the transcript and paste them **verbatim** (not shortened like above). Candidates so far: Prompt 1 (plan), Prompt 2 (build), Prompt 5 (switch to local profiles), Prompt 6 (Arabic detection, Wizard of Oz, translation).

@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { normalize } from "../allergens/analyze";
 import { ExtractError, type Recipe } from "./types";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
@@ -176,6 +177,59 @@ function recipeFromMicrodata($: cheerio.CheerioAPI, url: URL, siteName: string):
   };
 }
 
+const ING_HEADINGS = ["ingredients", "ingredient list", "you will need", "المكونات", "مكونات", "المقادير", "مقادير", "المكونات المطلوبة"];
+const STEP_HEADINGS = ["instructions", "method", "directions", "preparation", "steps", "how to make it", "طريقه التحضير", "طريقه العمل", "طريقه التحضير والطهي", "خطوات التحضير", "التحضير", "الطريقه", "طريقه الاعداد"];
+
+function headingMatches(text: string, list: string[]): boolean {
+  const t = normalize(text).replace(/[:：.\-–]+$/, "").replace(/^[\d\u0660-\u0669.\s]+/, "").trim();
+  return t.length < 40 && list.some((h) => t === normalize(h));
+}
+
+/** First list (ul/ol) that follows a heading, stopping at the next heading. */
+function listAfter($: cheerio.CheerioAPI, el: cheerio.Cheerio<any>): string[] {
+  let node = el.next();
+  for (let i = 0; i < 8 && node.length; i++, node = node.next()) {
+    if (/^h[1-6]$/i.test(node.prop("tagName") ?? "")) return [];
+    const list = node.is("ul,ol") ? node : node.find("ul,ol").first();
+    if (list.length) {
+      return list.children("li").map((_, li) => cleanText($(li).text())).get().filter((x) => x.length > 1).slice(0, 120);
+    }
+  }
+  return [];
+}
+
+/**
+ * Fallback for sites without standard recipe data (common on Arabic recipe sites):
+ * an "Ingredients" heading followed by a list AND a "Method" heading followed by a list.
+ * Requiring both keeps ordinary articles from being treated as recipes.
+ */
+function recipeFromHeadings($: cheerio.CheerioAPI, url: URL, siteName: string): Omit<Recipe, "extractedAt"> | null {
+  const headings = $("h2,h3,h4,h5,p > strong:only-child, p > b:only-child").toArray();
+  let ingredients: string[] = [];
+  let steps: string[] = [];
+  for (const h of headings) {
+    const el = $(h).is("strong,b") ? $(h).parent() : $(h);
+    const text = $(h).text();
+    if (!ingredients.length && headingMatches(text, ING_HEADINGS)) ingredients = listAfter($, el);
+    else if (ingredients.length && !steps.length && headingMatches(text, STEP_HEADINGS)) steps = listAfter($, el);
+    if (ingredients.length && steps.length) break;
+  }
+  if (ingredients.length < 2 || steps.length < 1) return null;
+  const title = cleanText($("h1").first().text()) || cleanText($('meta[property="og:title"]').attr("content"));
+  return {
+    title,
+    ingredients,
+    instructions: steps,
+    yield: null,
+    totalTime: null,
+    image: safeHttpUrl($('meta[property="og:image"]').attr("content") ?? null, url),
+    author: null,
+    siteName,
+    sourceUrl: url.toString(),
+    extractedWith: "page-headings",
+  };
+}
+
 /**
  * Parses a downloaded HTML page into a Recipe. Throws ExtractError("not_recipe") when the
  * page has no recipe markup, and ExtractError("incomplete") when markup exists but has no
@@ -188,7 +242,9 @@ export function parseRecipeHtml(html: string, url: URL): Omit<Recipe, "extracted
   const fromLd = nodes
     .map((n) => recipeFromJsonLd(n, url, siteName))
     .sort((a, b) => b.ingredients.length - a.ingredients.length)[0];
-  const candidate = fromLd && fromLd.ingredients.length ? fromLd : recipeFromMicrodata($, url, siteName) ?? fromLd;
+  const micro = recipeFromMicrodata($, url, siteName);
+  const standard = fromLd && fromLd.ingredients.length ? fromLd : micro && micro.ingredients.length ? micro : null;
+  const candidate = standard ?? recipeFromHeadings($, url, siteName) ?? micro ?? fromLd;
   if (!candidate) throw new ExtractError("not_recipe");
   if (!candidate.title) {
     const ogTitle = cleanText($('meta[property="og:title"]').attr("content"));

@@ -1,13 +1,18 @@
+"use client";
 import Link from "next/link";
-import type { Dict, Locale } from "@/lib/i18n/dict";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useActive } from "@/lib/store";
+import type { Dict } from "@/lib/i18n/dict";
+import { useI18n } from "./I18nProvider";
 import { Icon } from "./Icon";
 import { LangToggle } from "./LangToggle";
 import { NavLinks, ProfileLink, type NavItem } from "./NavLinks";
 import { ThemeSwitch } from "./DisplayControls";
 
-export function Brand({ t }: { t: Dict }) {
+export function Brand({ t, href = "/analyze" }: { t: Dict; href?: string }) {
   return (
-    <Link href="/analyze" className="brand">
+    <Link href={href} className="brand">
       <span className="brand-mark" aria-hidden="true"><Icon name="leaf" size={18} /></span>
       <span>{t.app.name}</span>
     </Link>
@@ -15,16 +20,27 @@ export function Brand({ t }: { t: Dict }) {
 }
 
 /**
- * Signed-in layout. Phone/tablet: top bar (profile button at the inline-start = upper-left in
- * English, upper-right in Arabic) and bottom tabs. Laptop: left sidebar (mirrored in Arabic).
+ * Screens for an open local profile. Phone/tablet: top bar (profile button at the inline-start,
+ * i.e. upper-left in English and upper-right in Arabic) and bottom tabs. Laptop: sidebar.
+ * Without an open profile it returns to the Welcome screen.
  */
-export function AppShell({ t, locale, displayName, children }: { t: Dict; locale: Locale; displayName: string; children: React.ReactNode }) {
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { t, locale } = useI18n();
+  const { ready, profile } = useActive();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (ready && !profile) router.replace("/");
+  }, [ready, profile, router]);
+
   const items: NavItem[] = [
     { href: "/analyze", label: t.nav.analyze, icon: "search", match: ["/analyze", "/analysis"] },
     { href: "/history", label: t.nav.history, icon: "history", match: ["/history"] },
     { href: "/saved", label: t.nav.saved, icon: "bookmark", match: ["/saved"] },
   ];
-  const accountTitle = displayName ? t.nav.accountFor(displayName) : t.nav.account;
+  const name = profile?.name ?? "";
+  const accountTitle = name ? t.nav.accountFor(name) : t.nav.account;
+
   return (
     <div className="shell">
       <a className="skip" href="#main">{t.app.skip}</a>
@@ -38,7 +54,7 @@ export function AppShell({ t, locale, displayName, children }: { t: Dict; locale
       </header>
       <div className="layout">
         <aside className="sidebar">
-          <ProfileLink label={displayName || t.nav.account} title={accountTitle} />
+          <ProfileLink label={name || t.nav.account} title={accountTitle} />
           <Brand t={t} />
           <nav aria-label={t.nav.main}>
             <NavLinks items={items} variant="side" />
@@ -49,7 +65,7 @@ export function AppShell({ t, locale, displayName, children }: { t: Dict; locale
           </div>
         </aside>
         <main id="main" className="main" tabIndex={-1}>
-          {children}
+          {ready && profile ? children : <div className="container" aria-busy="true"><span className="spinner" aria-hidden="true" /></div>}
         </main>
       </div>
       <nav className="tabbar" aria-label={t.nav.main}>
@@ -59,7 +75,8 @@ export function AppShell({ t, locale, displayName, children }: { t: Dict; locale
   );
 }
 
-export function PublicShell({ t, locale, children }: { t: Dict; locale: Locale; children: React.ReactNode }) {
+export function PublicShell({ children }: { children: React.ReactNode }) {
+  const { t, locale } = useI18n();
   return (
     <div className="public">
       <a className="skip" href="#main">{t.app.skip}</a>

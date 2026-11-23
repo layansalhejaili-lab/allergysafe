@@ -86,11 +86,28 @@ export interface AnalysisSummary {
 
 // ---------- text helpers ----------
 
-export function normalize(text: string): string {
+const AR_LETTER = "\\u0621-\\u064a";
+const HAS_ARABIC = /[\u0600-\u06ff]/;
+
+/** Folds Arabic spelling variants so matching ignores them: diacritics, tatweel, hamza forms, ة/ه, ى/ي. */
+export function foldArabic(text: string): string {
   return text
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u064b-\u065f\u0670\u0640]/g, "")
+    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
+    .replace(/\u0629/g, "\u0647")
+    .replace(/\u0649/g, "\u064a")
+    .replace(/\u0624/g, "\u0648")
+    .replace(/\u0626/g, "\u064a");
+}
+
+export function normalize(text: string): string {
+  return foldArabic(
+    text
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .normalize("NFC"),
+  )
     .replace(/[‘’`´]/g, "'")
     .replace(/[‐-―]/g, "-")
     .replace(/\s+/g, " ")
@@ -101,14 +118,29 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/**
+ * Regex source for one dictionary term.
+ * English: whole word, optional plural "s"/"es".
+ * Arabic: whole word, with the attached prefixes و ف ب ل ك and/or the article ال
+ * (e.g. "والزبدة", "بالبيض"), and common endings (ة/ه, ات, ين, ان) — but not longer
+ * words, so "بيض" (eggs) does not match "بيضاء" (white).
+ */
+export function termPattern(term: string): string {
+  const t = escapeRegExp(normalize(term));
+  if (HAS_ARABIC.test(term)) {
+    return `(?<![${AR_LETTER}])(?:[وفبلك]?ال|لل|[وفبلك])?${t}(?:ات|ه|ين|ان|يه)?(?![${AR_LETTER}])`;
+  }
+  return `(?<![a-z0-9])${t}(?:e?s)?(?![a-z0-9])`;
+}
+
 const termRegexCache = new Map<string, RegExp>();
 
-/** Matches a whole word or phrase, allowing a plural "s"/"es". */
+/** Matches a whole word or phrase in normalized text (English or Arabic). */
 export function termRegex(term: string, flags = ""): RegExp {
   const cacheKey = `${term}|${flags}`;
   let re = termRegexCache.get(cacheKey);
   if (!re) {
-    re = new RegExp(`(?<![a-z0-9])${escapeRegExp(normalize(term))}(?:e?s)?(?![a-z0-9])`, flags);
+    re = new RegExp(termPattern(term), flags);
     termRegexCache.set(cacheKey, re);
   }
   return re;
@@ -120,14 +152,18 @@ export function parseOther(other: string): { mapped: AllergenId[]; unknown: stri
   const mapped = new Set<AllergenId>();
   const unknown: string[] = [];
   const parts = other
-    .split(/[,،;\n/]|\band\b|\bو\b/i)
-    .map((p) => p.trim())
+    .split(/[,،;\n/]|\band\b|\s+و(?=\S)/i)
+    .map((p) => p.trim().replace(/^و(?=\S{3,})/, ""))
     .filter((p) => p.length > 0)
     .slice(0, 12);
   for (const raw of parts) {
     const p = normalize(raw).replace(/\s*allerg(y|ies|ic)\s*$/, "").trim();
     if (!p) continue;
-    const hit = ALLERGENS.find((a) => a.aliases.some((alias) => normalize(alias) === p));
+    const bare = p.replace(/^ال/, "");
+    const hit = ALLERGENS.find((a) => a.aliases.some((alias) => {
+      const n = normalize(alias);
+      return n === p || n.replace(/^ال/, "") === bare;
+    }));
     if (hit) mapped.add(hit.id);
     else unknown.push(raw.slice(0, 40));
   }

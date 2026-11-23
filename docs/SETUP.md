@@ -1,37 +1,25 @@
-# AllergySafe setup guide (Supabase, Anthropic API, Vercel)
+# AllergySafe setup guide (Claude API key, Vercel)
 
-You create these accounts and paste the keys yourselves. Never paste a key into chat, a screenshot, the report or a Git commit.
-Keys go into `.env.local` (on your computer, already ignored by Git) and into Vercel's Environment Variables.
+The prototype has **no database and no accounts service**. Profiles, recipe history and saved swaps live in each visitor's browser (see README, “Local profiles”). Only two things need setting up:
 
-| Service | What it does in AllergySafe | Cost for this project |
+| Service | What it does in AllergySafe | Cost |
 |---|---|---|
-| Supabase | Real accounts (hashed passwords, sessions), profiles, history, saved swaps | Free plan |
 | Anthropic API | The conversational AI layer (recipe chat) | Pay-as-you-go credits; estimate below |
-| Vercel | Hosts the public prototype URL | Free Hobby plan |
+| Vercel | Hosts the public prototype URL and runs the two server endpoints | Free Hobby plan |
+
+Never paste a key into chat, a screenshot, the report or a Git commit. Keys go into `.env.local` on your computer (ignored by Git) and into Vercel's Environment Variables.
 
 ---
 
-## 1. Supabase (accounts and data) — free
+## 1. Anthropic API (conversational AI): recommended model Claude Haiku 5.5
 
-1. Go to https://supabase.com → **Start your project** → sign in (GitHub works).
-2. **New project**. Name: `allergysafe`. Generate a strong database password and keep it in a password manager (the app never needs it). Region: closest to your users (e.g. Frankfurt or Mumbai). Plan: **Free**.
-3. When the project is ready: **SQL Editor → New query**, paste the whole file [`supabase/schema.sql`](../supabase/schema.sql), press **Run**. You should see "Success. No rows returned".
-4. **Authentication → Sign In / Providers → Email**: keep Email enabled. For the usability study week, turn **Confirm email OFF** so test accounts can log in straight away (the free plan's built-in email sender allows only a few emails per hour). You can turn it back on later.
-5. **Authentication → URL Configuration**: set **Site URL** to your Vercel URL once you have it (step 3), e.g. `https://allergysafe-mindlink.vercel.app`.
-6. **Project Settings → API** (or **Connect**): copy
-   - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon` / publishable key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   These two are designed to be public; Row-Level Security in `schema.sql` is what protects each account's data. **Do not** use the `service_role` / secret key anywhere.
+**This key also turns on recipe translation:** when the recipe's language differs from the interface (an Arabic recipe in the English interface, or the reverse), the recipe text is machine-translated so the whole page reads in one language. Allergen checks always use the original wording.
 
-Free-plan note: a free project pauses after about a week with no activity. Open the dashboard and press **Restore** if that happens before the study or the grading.
+**Why Haiku 5.5:** the chat answers short questions about one recipe that is already in the prompt. That's a simple grounded Q&A job, and Haiku 5.5 is the lowest-cost current Claude model. The app asks for a structured answer (recipe fact / unverified suggestion / not sure) at low effort to keep answers quick and cheap. You can change the model later with one setting (`ANTHROPIC_MODEL`).
 
-## 2. Anthropic API (conversational AI) — recommended model: Claude Haiku 5.5
+**Price (Anthropic list price, prompts under 100K tokens):** $0.10 per million input tokens and $0.50 per million output tokens.
 
-**Why Haiku 5.5:** the chat answers short questions about one recipe that is already in the prompt. That is a simple grounded Q&A job, and Haiku 5.5 is the lowest-cost current Claude model. The app asks for a structured answer (recipe fact / unverified suggestion / not sure) and runs at low effort to keep answers fast and cheap. You can switch to a larger model later with one setting (`ANTHROPIC_MODEL`) if answers aren't good enough.
-
-**Price (Anthropic list price, prompts under 100K tokens):** $0.10 per million input tokens, $0.50 per million output tokens.
-
-**Estimated cost per chat question:** about 3,000–5,000 input tokens (instructions + the whole recipe + earlier messages) and about 300–700 output tokens ≈ **$0.0005–$0.0009 per question**.
+**Estimated cost per question:** about 3,000–5,000 input tokens (instructions + the whole recipe + earlier messages) and about 300–700 output tokens. That comes to **$0.0005–$0.0009 per question**.
 
 | Usage | Estimated cost |
 |---|---|
@@ -42,39 +30,48 @@ Free-plan note: a free project pauses after about a week with no activity. Open 
 These are estimates from the prompt size, not measured bills. Check real usage in the Console after testing.
 
 **Steps**
+1. Go to https://console.anthropic.com and create an account. Use a team member's account; the team pays.
+2. **Settings → Billing:** add a payment method and buy the smallest credit amount offered.
+3. **Settings → Limits:** set a low **monthly spend limit**, for example $5. Because the prototype has no logins, this cap is what protects you if the public link is abused.
+4. **API Keys → Create Key**, name it `allergysafe`, and copy it once.
+5. Open `.env.local` in the project folder, set `ANTHROPIC_API_KEY=` to the key and save. Restart `npm run dev`.
+6. Optional settings:
+   - `ANTHROPIC_MODEL` (default `claude-haiku-5-5`);
+   - `CHAT_HOURLY_LIMIT` (default 60 questions per visitor IP per hour).
 
-1. Go to https://console.anthropic.com and create an account (a team member's account; the team pays).
-2. **Settings → Billing**: add a payment method and buy the smallest credit amount offered. That is far more than this project needs.
-3. **Settings → Limits**: set a low **monthly spend limit** (e.g. $5) so a leaked or abused key can't cost more.
-4. **API Keys → Create Key**, name it `allergysafe-vercel`. Copy it once → `ANTHROPIC_API_KEY`.
-5. Optional settings: `ANTHROPIC_MODEL` (default `claude-haiku-5-5`), `CHAT_HOURLY_LIMIT` (default 40 questions per account per hour).
+How the key is protected:
+- It is read only by the server (`src/lib/chat.ts`) and never sent to the browser.
+- The chat endpoint refuses requests from other websites and is rate-limited per IP address.
+- The prompt contains the recipe and allergy list, never the profile name.
+- Until the key is set, the chat panel says it isn't connected. It never shows invented answers.
 
-Security built into the app: the key is only read on the server (`src/lib/chat.ts`), never sent to the browser; chat requires login; each account is rate-limited; the prompt contains the recipe and allergy list but never names or emails. Until the key is added, the chat panel says it isn't set up — it never shows fake answers.
+## 2. No key yet? Disclosed Wizard of Oz chat
 
-## 3. Vercel (public prototype link) — free
+The M3 brief allows **Wizard of Oz** (a teammate plays the AI) if you declare it in Part 2. AllergySafe supports it so the conversational layer still works in sessions:
 
-1. Push this folder to a **private** GitHub repository (Claude Code can do this when you say so).
-2. Go to https://vercel.com → sign in with GitHub → **Add New → Project** → import the repository. Framework preset: **Next.js** (auto-detected). Root directory: the repository root.
-3. **Environment Variables** (before the first deploy): add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`, `CHAT_HOURLY_LIMIT`) for Production and Preview.
-4. **Deploy.** Copy the URL, put it into Supabase **Site URL** (step 1.5).
-5. **Settings → Deployment Protection**: make sure Vercel Authentication is **off for Production**, otherwise visitors are asked to log in to Vercel. Then open the URL in a **private/incognito window** to confirm anyone can open it (rubric requirement).
+1. In `.env.local` set a team-only PIN, e.g. `WIZARD_PIN=` followed by 6 digits (one was generated for you on the team laptop). If a Claude key is also set and you still want the wizard, add `CHAT_MODE=wizard`.
+2. Run the app on the study laptop: `npm run dev` (or `npm run build` then `npm start`).
+3. The wizard opens **`/wizard`** on another device on the same Wi‑Fi (use the "Network" address that `npm run dev` prints, e.g. `http://192.168.x.x:3000/wizard`), out of the participant's sight, and enters the PIN.
+4. When the participant asks a question, it appears in the console with the recipe, the rule findings and the allergy list. Reply in 1–4 labelled parts (From the recipe / Suggestion · unverified / Not sure). Templates help keep answers consistent. The participant's chat waits up to 3 minutes.
+5. Rules for the wizard: answer only from the recipe shown; never say a product is safe; use "Not sure" when the recipe doesn't say. This mirrors the AI's instructions.
+6. In the chat, answers are labelled "Prototype assistant", not "Claude". After each session, tell the participant that a team member wrote the chat answers (debrief). Write in the report (Part 2) that the conversational layer was Wizard of Oz.
 
-Region note: Vercel runs the extraction server in the US by default. Some recipe sites behave differently by country (for example BBC Good Food sent our test from the Middle East to its regional home page). Re-run the URL check after deploying.
+Limits: the question queue lives in the running server's memory. It works on the study laptop, but **not reliably on Vercel** (serverless instances don't share memory). Use the laptop for Wizard of Oz sessions.
 
-## 4. Local development
+## 3. Vercel (public prototype link): free
 
-```bash
-npm install
-```
+1. The code is already in the private GitHub repository `layansalhejaili-lab/allergysafe`.
+2. Go to https://vercel.com, sign in with that GitHub account, then **Add New → Project** and import `allergysafe`. The framework (Next.js) is detected automatically.
+3. **Environment Variables:** add `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`, `CHAT_HOURLY_LIMIT`).
+4. Click **Deploy** and copy the URL.
+5. **Settings → Deployment Protection:** make sure Vercel Authentication is **off for Production**. Then open the URL in a **private/incognito window** to confirm anyone can open it (rubric requirement).
 
-```bash
-cp .env.example .env.local
-```
+Notes:
+- In a private window the browser may block or wipe saved data when it closes. The app shows a warning when it can't save.
+- Vercel runs the server in the US by default. Some recipe sites behave differently by country (BBC Good Food sent our Middle East test to its regional home page). Re-run the URL check after deploying.
 
-Fill in the values in `.env.local`, then:
+## 4. For the usability study
 
-```bash
-npm run dev
-```
-
-Open http://localhost:3000. Before Supabase is configured, the account pages show a "not connected" notice, and the development-only page `/dev/preview?url=<recipe-url>&a=dairy,eggs` shows the analysis and modified recipe for any URL without saving anything.
+- Use one browser on one laptop. Each participant creates a profile with a code (U1…U5), not their real name.
+- After the session, open **Profile settings → Delete this profile** to remove their data. Clearing the browser's site data for AllergySafe removes everything.
+- Keep the chat key active during the sessions; the Conversational AI layer must be exercised by at least one task.

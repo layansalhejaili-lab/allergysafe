@@ -52,6 +52,22 @@ describe("parseRecipeHtml", () => {
     expect(r.instructions).toEqual(["Blend everything."]);
   });
 
+  it("reads Arabic recipes laid out as headings + lists when no recipe data exists", () => {
+    const html = `<html><body><h1>كيكة عادية</h1><p>مقدمة</p>
+      <h3>المكوّنات</h3><ul><li>كوبان من الدقيق.</li><li>خمس بيضات.</li></ul>
+      <h3>طريقة التحضير</h3><ul><li>خفق البيض مع السكر.</li></ul></body></html>`;
+    const r = parseRecipeHtml(html, url);
+    expect(r.extractedWith).toBe("page-headings");
+    expect(r.title).toBe("كيكة عادية");
+    expect(r.ingredients).toEqual(["كوبان من الدقيق.", "خمس بيضات."]);
+    expect(r.instructions).toEqual(["خفق البيض مع السكر."]);
+  });
+
+  it("does not treat an article with only an ingredients list as a recipe", () => {
+    const html = `<h1>History of bread</h1><h2>Ingredients</h2><ul><li>flour</li><li>water</li></ul><h2>History</h2><p>…</p>`;
+    expect(() => parseRecipeHtml(html, url)).toThrowError(ExtractError);
+  });
+
   it("reports pages without recipe data as not_recipe, never inventing one", () => {
     expect(() => parseRecipeHtml("<html><body><article>News</article></body></html>", url)).toThrowError(ExtractError);
     try {

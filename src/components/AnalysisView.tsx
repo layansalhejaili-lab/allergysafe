@@ -1,9 +1,10 @@
+"use client";
 import Link from "next/link";
+import { useState } from "react";
 import type { AnalysisResult, IngredientResult, PreferenceInput } from "@/lib/allergens/analyze";
 import { ALLERGEN_BY_ID, type AllergenId } from "@/lib/allergens/data";
 import { SWAPS_BY_TRIGGER } from "@/lib/allergens/swaps";
-import { acceptSwap, addManualFlag, removeManualFlag, toggleChecked } from "@/lib/actions/recipe";
-import { rejectSwap, removePreference, savePreference } from "@/lib/actions/prefs";
+import * as store from "@/lib/store";
 import type { Dict, Locale } from "@/lib/i18n/dict";
 import { allergenName, formatDate, listFormat } from "@/lib/i18n/format";
 import type { Recipe } from "@/lib/recipe/types";
@@ -17,9 +18,11 @@ type Props = {
   result: AnalysisResult;
   prefs: (PreferenceInput & { id?: string })[];
   profileChanged: boolean;
-  readOnly?: boolean;
   chat?: React.ReactNode;
   modifiedHref: string;
+  /** Translated text to show instead of the original (display only; rules use the original). */
+  display?: { title: string; ingredients: string[] } | null;
+  translationBar?: React.ReactNode;
 };
 
 function triggerFor(ing: IngredientResult, swapId: string): string {
@@ -27,12 +30,39 @@ function triggerFor(ing: IngredientResult, swapId: string): string {
 }
 
 /** S3 (English) and S6 (Arabic RTL) allergen analysis. Same component; language comes from the locale. */
-export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, profileChanged, readOnly, chat, modifiedHref }: Props) {
+export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, profileChanged, chat, modifiedHref, display, translationBar }: Props) {
+  const lineText = (i: number, original: string) => display?.ingredients[i] ?? original;
+  const [reportIndex, setReportIndex] = useState(0);
+  const [reportAllergen, setReportAllergen] = useState<AllergenId | "">("");
+  const [custom, setCustom] = useState<Record<number, string>>({});
+  const overrides = (change: Parameters<typeof store.updateOverrides>[1]) => store.updateOverrides(analysisId, change);
+  const toggleChecked = (index: number) =>
+    overrides((o) => {
+      const set = new Set(o.checked ?? []);
+      if (set.has(index)) set.delete(index);
+      else set.add(index);
+      return { ...o, checked: [...set] };
+    });
+  const acceptSwap = (index: number, swapId: string) =>
+    overrides((o) => {
+      const accepted = { ...(o.accepted ?? {}) };
+      if (accepted[String(index)] === swapId) delete accepted[String(index)];
+      else accepted[String(index)] = swapId;
+      return { ...o, accepted };
+    });
+  const addManualFlag = () => {
+    const allergen = (reportAllergen || result.activeAllergens[0]) as AllergenId | undefined;
+    if (!allergen) return;
+    overrides((o) => ({
+      ...o,
+      manualFlags: [...(o.manualFlags ?? []).filter((f) => !(f.index === reportIndex && f.allergen === allergen)), { index: reportIndex, allergen }],
+    }));
+  };
+  const removeManualFlag = (index: number, allergen: AllergenId) =>
+    overrides((o) => ({ ...o, manualFlags: (o.manualFlags ?? []).filter((f) => !(f.index === index && f.allergen === allergen)) }));
   const a = t.analysis;
   const names = (ids: AllergenId[]) => listFormat(ids.map((id) => allergenName(id, locale)), locale);
   const flagged = result.ingredients.filter((i) => i.status === "likely");
-  const hidden = (k: string, v: string | number) => <input type="hidden" name={k} value={String(v)} />;
-  const off = readOnly ? { disabled: true } : {};
 
   return (
     <div className="analysis-grid">
@@ -40,7 +70,7 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
         <Link href="/analyze" className="back-link"><Icon name="arrowLeft" className="flip" /> {t.nav.back}</Link>
 
         <header className="recipe-head">
-          <h1><bdi>{recipe.title}</bdi></h1>
+          <h1><bdi>{display?.title ?? recipe.title}</bdi></h1>
           <div className="recipe-meta">
             <span>
               {a.source}:{" "}
@@ -71,6 +101,12 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
           </div>
           {profileChanged && <p className="small muted">{a.profileChanged}</p>}
         </section>
+
+        {translationBar}
+
+        {recipe.extractedWith === "page-headings" && (
+          <div className="notice notice-info small"><Icon name="info" /> <span>{a.headingsNote}</span></div>
+        )}
 
         {/* Warning sits above substitutions (M2 rationale: Golden Rule 5 over Rule 8). */}
         <section aria-labelledby="summary-h" className="stack" style={{ gap: 10 }}>
@@ -110,7 +146,7 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
             {result.ingredients.map((ing) => (
               <li key={ing.index}>
                 <div className="ing-line">
-                  <span className="txt"><bdi>{ing.text}</bdi></span>
+                  <span className="txt" title={display ? ing.text : undefined}><bdi dir="auto">{lineText(ing.index, ing.text)}</bdi></span>
                   <span className="ing-flags">
                     {ing.flags.map((f) => {
                       const cls = f.level === "check" ? (ing.status === "checked" ? "tag-ok" : "tag-check") : "tag-likely";
@@ -141,21 +177,14 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
                 {(ing.status === "check" || ing.status === "checked" || ing.flags.some((f) => f.level === "manual")) && (
                   <div className="row">
                     {(ing.status === "check" || ing.status === "checked") && (
-                      <form action={toggleChecked}>
-                        {hidden("analysisId", analysisId)}
-                        {hidden("index", ing.index)}
-                        <button type="submit" className="btn btn-quiet btn-sm" {...off}>
-                          {ing.status === "checked" ? <>{a.checked} · {a.undoChecked}</> : <><Icon name="check" size={16} /> {a.markChecked}</>}
-                        </button>
-                      </form>
+                      <button type="button" className="btn btn-quiet btn-sm" onClick={() => toggleChecked(ing.index)} aria-pressed={ing.status === "checked"}>
+                        {ing.status === "checked" ? <>{a.checked} · {a.undoChecked}</> : <><Icon name="check" size={16} /> {a.markChecked}</>}
+                      </button>
                     )}
                     {ing.flags.filter((f) => f.level === "manual").map((f) => (
-                      <form key={f.allergen} action={removeManualFlag}>
-                        {hidden("analysisId", analysisId)}
-                        {hidden("index", ing.index)}
-                        {hidden("allergen", f.allergen)}
-                        <button type="submit" className="btn btn-quiet btn-sm" {...off}>{a.removeFlag} ({allergenName(f.allergen, locale)})</button>
-                      </form>
+                      <button key={f.allergen} type="button" className="btn btn-quiet btn-sm" onClick={() => removeManualFlag(ing.index, f.allergen)}>
+                        {a.removeFlag} ({allergenName(f.allergen, locale)})
+                      </button>
                     ))}
                   </div>
                 )}
@@ -165,26 +194,25 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
           {result.activeAllergens.length > 0 && (
             <details className="disclosure">
               <summary>{a.report}</summary>
-              <form action={addManualFlag} className="stack" style={{ marginTop: 8 }}>
+              <form className="stack" style={{ marginTop: 8 }} onSubmit={(e) => { e.preventDefault(); addManualFlag(); }}>
                 <p className="small muted">{a.reportIntro}</p>
-                {hidden("analysisId", analysisId)}
                 <div className="grid-2">
                   <div className="field">
                     <label htmlFor="report-ing">{a.reportIngredient}</label>
-                    <select id="report-ing" name="index" className="select input" {...off}>
+                    <select id="report-ing" className="select input" value={reportIndex} onChange={(e) => setReportIndex(Number(e.target.value))}>
                       {result.ingredients.map((ing) => (
-                        <option key={ing.index} value={ing.index}>{ing.text.slice(0, 70)}</option>
+                        <option key={ing.index} value={ing.index}>{lineText(ing.index, ing.text).slice(0, 70)}</option>
                       ))}
                     </select>
                   </div>
                   <div className="field">
                     <label htmlFor="report-all">{a.reportAllergen}</label>
-                    <select id="report-all" name="allergen" className="select input" {...off}>
+                    <select id="report-all" className="select input" value={reportAllergen || result.activeAllergens[0]} onChange={(e) => setReportAllergen(e.target.value as AllergenId)}>
                       {result.activeAllergens.map((id) => <option key={id} value={id}>{allergenName(id, locale)}</option>)}
                     </select>
                   </div>
                 </div>
-                <div><button type="submit" className="btn btn-secondary btn-sm" {...off}>{a.reportSubmit}</button></div>
+                <div><button type="submit" className="btn btn-secondary btn-sm">{a.reportSubmit}</button></div>
               </form>
             </details>
           )}
@@ -198,19 +226,16 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
             </div>
             {flagged.map((ing) => (
               <div key={ing.index} className="swap-group">
-                <h3><bdi>{ing.text}</bdi></h3>
+                <h3><bdi>{lineText(ing.index, ing.text)}</bdi></h3>
                 <p className="small muted">{a.likely}: {names(ing.flags.filter((f) => f.level !== "check").map((f) => f.allergen))}</p>
 
                 {ing.customPreference && (
                   <div className={`swap ${ing.chosen?.kind === "custom" ? "is-used" : ""}`}>
                     <div className="row"><span className="tag tag-unverified">{a.unverified}</span><span className="chip">★ {a.yourChoice}</span></div>
                     <div className="swap-title"><bdi>{ing.customPreference}</bdi></div>
-                    <form action={removePreference}>
-                      {hidden("analysisId", analysisId)}
-                      {hidden("id", "")}
-                      {hidden("triggerKey", ing.triggerKeys[0] ?? "")}
-                      <button type="submit" className="btn btn-quiet btn-sm" {...off}>{t.saved.remove}</button>
-                    </form>
+                    <div>
+                      <button type="button" className="btn btn-quiet btn-sm" onClick={() => store.removePreference({ triggerKey: ing.triggerKeys[0] ?? "" })}>{t.saved.remove}</button>
+                    </div>
                   </div>
                 )}
 
@@ -233,41 +258,22 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
                         </p>
                       )}
                       <div className="swap-actions">
-                        <form action={acceptSwap}>
-                          {hidden("analysisId", analysisId)}
-                          {hidden("index", ing.index)}
-                          {hidden("swapId", opt.swap.id)}
-                          <button type="submit" className={`btn btn-sm ${used ? "btn-primary" : "btn-secondary"}`} aria-pressed={used} {...off}>
-                            {a.use}
-                          </button>
-                        </form>
+                        <button type="button" className={`btn btn-sm ${used ? "btn-primary" : "btn-secondary"}`} aria-pressed={used} onClick={() => acceptSwap(ing.index, opt.swap.id)}>
+                          {a.use}
+                        </button>
                         {savedPref ? (
-                          <form action={removePreference}>
-                            {hidden("analysisId", analysisId)}
-                            {hidden("id", savedPref.id ?? "")}
-                            {hidden("triggerKey", trig)}
-                            <button type="submit" className="btn btn-quiet btn-sm" aria-pressed="true" {...off}>
-                              <Icon name="check" size={16} /> {a.savedPref}
-                            </button>
-                          </form>
-                        ) : (
-                          <form action={savePreference}>
-                            {hidden("analysisId", analysisId)}
-                            {hidden("triggerKey", trig)}
-                            {hidden("swapId", opt.swap.id)}
-                            {hidden("label", ing.text.slice(0, 120))}
-                            <button type="submit" className="btn btn-quiet btn-sm" {...off}>
-                              <Icon name="bookmark" size={16} /> {a.savePref}
-                            </button>
-                          </form>
-                        )}
-                        <form action={rejectSwap}>
-                          {hidden("analysisId", analysisId)}
-                          {hidden("swapId", opt.swap.id)}
-                          <button type="submit" className="btn btn-quiet btn-sm" {...off}>
-                            <Icon name="x" size={16} /> {a.reject}
+                          <button type="button" className="btn btn-quiet btn-sm" aria-pressed="true" onClick={() => store.removePreference({ triggerKey: trig })}>
+                            <Icon name="check" size={16} /> {a.savedPref}
                           </button>
-                        </form>
+                        ) : (
+                          <button type="button" className="btn btn-quiet btn-sm" aria-pressed="false"
+                            onClick={() => store.savePreference({ triggerKey: trig, swapId: opt.swap.id, customText: null, ingredientLabel: ing.text.slice(0, 120) })}>
+                            <Icon name="bookmark" size={16} /> {a.savePref}
+                          </button>
+                        )}
+                        <button type="button" className="btn btn-quiet btn-sm" onClick={() => store.rejectSwap(opt.swap.id)}>
+                          <Icon name="x" size={16} /> {a.reject}
+                        </button>
                       </div>
                     </div>
                   );
@@ -282,16 +288,20 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
                 {ing.triggerKeys[0] && ing.triggerKeys[0] in SWAPS_BY_TRIGGER && !ing.customPreference && (
                   <details className="disclosure">
                     <summary>{a.customLabel}</summary>
-                    <form action={savePreference} className="stack" style={{ marginTop: 8 }}>
-                      {hidden("analysisId", analysisId)}
-                      {hidden("triggerKey", ing.triggerKeys[0])}
-                      {hidden("label", ing.text.slice(0, 120))}
+                    <form className="stack" style={{ marginTop: 8 }} onSubmit={(e) => {
+                      e.preventDefault();
+                      const text = (custom[ing.index] ?? "").trim();
+                      if (!text) return;
+                      store.savePreference({ triggerKey: ing.triggerKeys[0], swapId: null, customText: text.slice(0, 120), ingredientLabel: ing.text.slice(0, 120) });
+                      setCustom((c) => ({ ...c, [ing.index]: "" }));
+                    }}>
                       <div className="field">
                         <label htmlFor={`custom-${ing.index}`}>{a.customLabel}</label>
                         <span className="hint" id={`custom-hint-${ing.index}`}>{a.customHint}</span>
-                        <input id={`custom-${ing.index}`} name="customText" className="input" maxLength={120} required aria-describedby={`custom-hint-${ing.index}`} {...off} />
+                        <input id={`custom-${ing.index}`} className="input" maxLength={120} required aria-describedby={`custom-hint-${ing.index}`}
+                          value={custom[ing.index] ?? ""} onChange={(e) => setCustom((c) => ({ ...c, [ing.index]: e.target.value }))} />
                       </div>
-                      <div><button type="submit" className="btn btn-secondary btn-sm" {...off}>{a.customSave}</button></div>
+                      <div><button type="submit" className="btn btn-secondary btn-sm">{a.customSave}</button></div>
                     </form>
                   </details>
                 )}

@@ -10,7 +10,8 @@ export interface Recipe {
   author: string | null;
   siteName: string;
   sourceUrl: string;
-  extractedWith: "json-ld" | "microdata";
+  /** json-ld / microdata: standard recipe data. page-headings: read from "Ingredients"/"المكونات" headings and the list under them. */
+  extractedWith: "json-ld" | "microdata" | "page-headings";
   extractedAt: string;
 }
 

@@ -13,7 +13,26 @@ import type { Recipe } from "./recipe/types";
  */
 
 export const CHAT_MODEL = process.env.ANTHROPIC_MODEL?.trim() || "claude-haiku-5-5";
-export const chatConfigured = () => !!process.env.ANTHROPIC_API_KEY?.trim();
+/** A Claude API key is configured on the server (needed for real AI chat and recipe translation). */
+export const aiConfigured = () => !!process.env.ANTHROPIC_API_KEY?.trim();
+
+/**
+ * How the conversational layer is answered:
+ * - "ai": Claude API (needs ANTHROPIC_API_KEY)
+ * - "wizard": disclosed Wizard of Oz — a study team member answers from /wizard (needs WIZARD_PIN)
+ * - "off": neither is set up; the chat says so
+ * CHAT_MODE forces a mode; by default AI is used when a key exists, otherwise the wizard if a PIN exists.
+ */
+export type ChatMode = "ai" | "wizard" | "off";
+export function chatMode(): ChatMode {
+  const forced = process.env.CHAT_MODE?.trim();
+  const pin = !!process.env.WIZARD_PIN?.trim();
+  if (forced === "wizard") return pin ? "wizard" : "off";
+  if (forced === "ai") return aiConfigured() ? "ai" : "off";
+  if (aiConfigured()) return "ai";
+  return pin ? "wizard" : "off";
+}
+export const chatConfigured = () => chatMode() !== "off";
 
 export const AnswerSchema = z.object({
   parts: z
@@ -31,7 +50,7 @@ export type Answer = z.infer<typeof AnswerSchema>;
 
 export type ChatTurn = { role: "user" | "assistant"; text: string };
 
-function buildContext(recipe: Recipe, result: AnalysisResult): string {
+export function buildContext(recipe: Recipe, result: AnalysisResult): string {
   const allergies = result.activeAllergens.map((id) => ALLERGEN_BY_ID[id].name.en).join(", ") || "none selected";
   const unknown = result.unknownOther.length ? result.unknownOther.join(", ") : "none";
   const ingredients = result.ingredients
@@ -86,13 +105,13 @@ export class ChatError extends Error {
 }
 
 let client: Anthropic | null = null;
-function getClient() {
+export function getClient() {
   if (!client) client = new Anthropic({ maxRetries: 1, timeout: 30_000 });
   return client;
 }
 
 export async function askRecipeQuestion(recipe: Recipe, result: AnalysisResult, history: ChatTurn[]): Promise<Answer> {
-  if (!chatConfigured()) throw new ChatError("not_configured");
+  if (!aiConfigured()) throw new ChatError("not_configured");
   const turns = history.slice(-12);
   const messages: Anthropic.MessageParam[] = [];
   turns.forEach((turn, i) => {

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Outfit } from "next/font/google";
 import { getDict, getDisplayPrefs } from "@/lib/i18n/server";
+import { I18nProvider } from "@/components/I18nProvider";
 import "./globals.css";
 
 const latin = Outfit({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
@@ -34,7 +35,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${latin.variable} ${arabic.variable}`}
       suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        <I18nProvider locale={locale}>{children}</I18nProvider>
+      </body>
     </html>
   );
 }

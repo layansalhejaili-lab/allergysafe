@@ -149,3 +149,60 @@ describe("modified recipe", () => {
     expect(replaceTerms("Preheat the oven.", new Map([["butter", "oil"]]))).toEqual([{ text: "Preheat the oven." }]);
   });
 });
+
+describe("Arabic recipes", () => {
+  const ar = (allergies: string[], other = "") => ({ allergies, other, personalize: true, rejectedSwaps: [] });
+
+  it("flags Arabic ingredient lines with attached prefixes and spelling variants", () => {
+    expect(matchLine("٢٠٠ غرام زبدة طرية", "dairy")?.level).toBe("likely");
+    expect(matchLine("كوب من الحليب", "dairy")?.level).toBe("likely");
+    expect(matchLine("والجبنة البيضاء", "dairy")?.level).toBe("likely");
+    expect(matchLine("٣ بيضات", "eggs")?.level).toBe("likely");
+    expect(matchLine("بيضة كبيرة", "eggs")?.level).toBe("likely");
+    expect(matchLine("كوبان من الطحين", "gluten")?.level).toBe("likely");
+    expect(matchLine("٢ كوب دقيق", "gluten")?.level).toBe("likely");
+    expect(matchLine("نصف كوب بندق محمص", "hazelnut")?.level).toBe("likely");
+    expect(matchLine("ملعقتان طحينة", "sesame")?.level).toBe("likely");
+    expect(matchLine("ملعقة نوتيلا", "hazelnut")?.triggerKey).toBe("hazelnut_spread");
+  });
+
+  it("handles diacritics and hamza/taa-marbuta forms", () => {
+    expect(matchLine("زُبْدَة", "dairy")?.level).toBe("likely");
+    expect(matchLine("زبده", "dairy")?.level).toBe("likely");
+  });
+
+  it("does not over-match Arabic look-alikes", () => {
+    expect(matchLine("شوكولاتة بيضاء", "eggs")).toBeNull(); // white, not eggs
+    expect(matchLine("حليب جوز الهند", "dairy")).toBeNull(); // coconut milk
+    expect(matchLine("جوز الهند المبشور", "tree_nuts")).toBeNull(); // coconut
+    expect(matchLine("رشة جوزة الطيب", "tree_nuts")).toBeNull(); // nutmeg
+    expect(matchLine("زبدة الفول السوداني", "dairy")).toBeNull();
+    expect(matchLine("دقيق الذرة", "gluten")).toBeNull(); // cornflour
+  });
+
+  it("treats 'peanut' Arabic phrases as peanut, not tree nut", () => {
+    expect(matchLine("فستق سوداني", "peanut")?.level).toBe("likely");
+    expect(matchLine("فستق سوداني", "tree_nuts")).toBeNull();
+  });
+
+  it("marks Arabic chocolate and 'vegan' lines as label checks", () => {
+    expect(matchLine("قطع شوكولاتة", "dairy")?.level).toBe("check");
+    expect(matchLine("زبدة نباتية", "dairy")?.level).toBe("check");
+  });
+
+  it("analyses a whole Arabic recipe and proposes swaps", () => {
+    const r = analyzeIngredients(["٢ كوب طحين", "١٠٠ غرام زبدة", "٢ بيضة", "رشة ملح"], ar(["gluten", "dairy", "eggs"]), []);
+    expect(r.ingredients.map((i) => i.status)).toEqual(["likely", "likely", "likely", "none"]);
+    expect(r.ingredients[1].swaps[0].swap.id).toBe("plant_block");
+  });
+
+  it("rewrites Arabic steps", () => {
+    const a = analyzeIngredients(["١٠٠ غرام زبدة"], ar(["dairy"]), []);
+    const m = buildModifiedRecipe(["اخفقي الزبدة مع السكر"], a, "ar");
+    expect(m.steps[0].changed).toBe(true);
+  });
+
+  it("parses Arabic 'Other' entries with و and ال", () => {
+    expect(parseOther("السمسم وصويا").mapped.sort()).toEqual(["sesame", "soy"]);
+  });
+});

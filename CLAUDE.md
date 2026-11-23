@@ -8,7 +8,7 @@ Read **SPEC.md** in full before writing or changing code. The M2 Figma screens d
 3. **Dynamic recipes must be real.** Analyze actual recipe content from supported URLs; do not assume every website can be parsed. Prefer structured Recipe metadata where available and implement truthful unsupported/invalid-URL recovery. Never substitute the sample Nutella recipe for a failed submitted URL.
 4. **Keep the two required AI layers separate and testable.** Adaptive: UI changes based on current allergies and saved preferences. Conversational: working text chat about the current recipe with correction and uncertainty handling. **Voice is optional—do not add it unless asked.** Describe accurately whether logic uses rules, a model/API or disclosed Wizard of Oz.
 5. **Do not make unsafe food claims.** Flag *potential* allergens; label substitutions **UNVERIFIED** and ask users to check full labels, cross-contact and manufacturer information. Never guarantee safety, nutritional equivalence or medically valid substitutions. Do not invent ingredients or instructions.
-6. **Use secure account practices.** Do not store plaintext passwords or secrets in browser storage, commits, screenshots or source. Use secure real authentication with a trusted provider or appropriately secured backend; do not replace it with pretend login.
+6. **Use secure account practices.** Do not store plaintext passwords or secrets in browser storage, commits, screenshots or source. *Team decision, 22 Nov 2026:* for the M3 hi-fi prototype, authentication was replaced by **local device profiles** (name + allergies in `localStorage`, no email/password). Always describe this as a prototype feature, never as real or secure authentication, and keep API keys server-side only.
 7. **Accessibility is required.** Semantic HTML, visible keyboard focus, keyboard-usable controls, meaningful field labels, adequate contrast, text-and-icon warnings, readable resized text, functioning Dark Mode and mobile-responsive layout.
 8. **Arabic is a real interface.** S6 must use natural Arabic, `lang="ar"`, `dir="rtl"`, and mirrored navigation where appropriate. Preserve correct display of URLs, quantities and numbers.
 9. **Every required button must work. Do not silently simulate important flows.** Keep clear loading, success, error and retry states. Do not claim a feature was tested unless a reproducible check passed.
@@ -33,7 +33,7 @@ Read **SPEC.md** in full before writing or changing code. The M2 Figma screens d
 8. Produce a README with setup, demo, data limits, test results and known limitations; produce a concise development log and list screenshots/video steps for the M3 report.
 
 ## Required honesty checks
-- Authentication: real and secure; do not use simulated login.
+- Profiles: local, device-only prototype profiles (team decision 22 Nov 2026); always disclosed as not real authentication.
 - Recipe extraction: parsed from the submitted URL or reported as extraction failure; never fabricated.
 - Personalized response: varies with the actual user profile; not a canned hazelnut response.
 - Conversational response: grounded in the actual recipe and candid when uncertain.

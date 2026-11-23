@@ -1,5 +1,5 @@
 import type { AnalysisResult } from "./analyze";
-import { normalize } from "./analyze";
+import { termPattern } from "./analyze";
 import type { Localized } from "./data";
 
 /**
@@ -100,8 +100,7 @@ export function replaceTerms(original: string, terms: Map<string, string>): Segm
   const lower = foldSameLength(original);
   const hits: { start: number; end: number; to: string }[] = [];
   for (const [term, to] of terms) {
-    const t = normalize(term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const re = new RegExp(`(?<![a-z0-9])${t}(?:e?s)?(?![a-z0-9])`, "g");
+    const re = new RegExp(termPattern(term), "g");
     let m: RegExpExecArray | null;
     while ((m = re.exec(lower))) {
       const start = m.index;
@@ -128,5 +127,13 @@ function foldSameLength(s: string): string {
     // Keep a one-to-one length mapping; fall back to the lowercased char.
     out += base.length === ch.length ? base : ch.toLowerCase().length === ch.length ? ch.toLowerCase() : ch;
   }
-  return out.replace(/[‘’`´]/g, "'");
+  // Same-length Arabic folding only (letter variants are one code unit each); diacritics stay,
+  // because removing them would shift indices.
+  return out
+    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
+    .replace(/\u0629/g, "\u0647")
+    .replace(/\u0649/g, "\u064a")
+    .replace(/\u0624/g, "\u0648")
+    .replace(/\u0626/g, "\u064a")
+    .replace(/[‘’`´]/g, "'");
 }

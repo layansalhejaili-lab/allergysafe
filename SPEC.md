@@ -6,6 +6,8 @@ Build **one working, responsive, high-fidelity MindLink website** for AI418 M3 P
 MindLink helps people with food allergies review recipe ingredients for **potential** allergens and explore **unverified** substitutions. It is an educational prototype, **not** a system that can certify food or products as allergy-safe.
 
 ## 2. Product scope and screen map
+> **Change, 22 Nov 2026 (team decision):** AllergySafe is a hi-fi prototype, so the account flow was simplified to **local device profiles**. W1 offers *Create Profile / Continue*; A1 collects a name and allergy checkboxes; A2 (Log In) was replaced by *Continue* (choose a profile saved on this device); A3 edits name and allergies. Profiles, history and saved preferences are stored in the browser's `localStorage`. There are no emails, passwords or server accounts, and this is documented as a prototype feature, not authentication. Text below that requires real authentication is superseded by this note.
+
 A new account flow comes **before** the original M2 recipe flow. Keep the original M2 screen references in the report and identify new screens by clear names or prefixed IDs to prevent confusion.
 
 ### New screens before S2
@@ -62,6 +64,7 @@ The Nutella cake, hazelnut selection and brand names pictured in M2 are **illust
 - **Voice is optional and is not required in this specification.** Do not add voice listening unless the team explicitly requests it. If a model/API is used, API keys belong on the server and must never appear in client source or a shared repository.
 
 ## 7. Account security and persistence
+> Superseded for M3 by the local-profile decision in §2 (22 Nov 2026). API keys must still stay server-side.
 - Prefer a trusted authentication service or server-side accounts with properly hashed passwords and protected sessions. **Never save plaintext passwords in localStorage, logs or client-side source code.**
 - Implement actual account creation, login, logout, and protected user-specific data. Do not use simulated login or store real credentials insecurely.
 - Persist user profile, allergy settings, history and saved preferences according to the chosen method; clearly disclose if data is limited to a session or device.
