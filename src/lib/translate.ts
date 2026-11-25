@@ -34,6 +34,7 @@ export async function translateRecipe(text: RecipeText, target: "en" | "ar"): Pr
       schema: Out,
       maxOutputTokens: 16000,
       timeoutMs: 50_000,
+      retries: 1,
     });
     if (out.ingredients.length !== text.ingredients.length || out.instructions.length !== text.instructions.length) throw new ChatError("bad_output");
     return out;

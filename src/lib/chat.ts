@@ -102,19 +102,38 @@ Also list the ingredient numbers you referred to in ingredient_numbers.`;
 const GEMINI_FORMAT = `
 Return ONLY a JSON object, with no other text, in exactly this shape:
 {"parts":[{"label":"from_recipe","text":"..."}],"ingredient_numbers":[1]}
-"label" must be one of "from_recipe", "suggestion", "not_sure". Use 1-4 parts.`;
+"label" must be one of "from_recipe", "suggestion", "not_sure". Use 1-4 parts.
+When the user corrects you, still answer in this JSON shape (put what the recipe text says under "from_recipe" and anything you cannot confirm under "not_sure").`;
 
-/** Lenient on count limits (trimmed), strict on structure and labels. */
-const GeminiAnswerSchema = z.object({
+type Label = "from_recipe" | "suggestion" | "not_sure";
+/** Maps harmless label variants ("From the recipe", "not-sure"…) to the three labels. Anything else is shown as "Not sure", the cautious choice. */
+export function normalizeLabel(raw: unknown): Label {
+  const l = String(raw ?? "").toLowerCase().replace(/[^a-z]/g, "");
+  if (l.startsWith("fromrecipe") || l.startsWith("fromtherecipe") || l === "recipe" || l === "fact") return "from_recipe";
+  if (l.startsWith("suggest")) return "suggestion";
+  return "not_sure";
+}
+
+/** Strict on structure (an object with text parts), lenient on labels, counts and number formats. */
+export const GeminiAnswerSchema = z.object({
   parts: z
-    .array(z.object({ label: z.enum(["from_recipe", "suggestion", "not_sure"]), text: z.string().min(1) }))
-    .min(1)
-    .transform((p) => p.slice(0, 4)),
+    .array(z.object({ label: z.unknown().transform(normalizeLabel), text: z.string() }))
+    .transform((p) => p.map((x) => ({ ...x, text: x.text.trim() })).filter((x) => x.text).slice(0, 4))
+    .pipe(z.array(z.object({ label: z.enum(["from_recipe", "suggestion", "not_sure"]), text: z.string() })).min(1)),
   ingredient_numbers: z
-    .array(z.number())
+    .array(z.union([z.number(), z.string()]))
     .optional()
-    .transform((n) => (n ?? []).filter(Number.isInteger).slice(0, 20)),
+    .transform((n) => (n ?? []).map(Number).filter(Number.isInteger).slice(0, 20)),
 });
+
+/** Earlier answers arrive as "[label] text" lines; Gemini gets them back in its own JSON shape. */
+export function assistantTextToJson(text: string): string {
+  const parts = text
+    .split("\n")
+    .map((line) => /^\[(from_recipe|suggestion|not_sure)\]\s*(.*)$/.exec(line.trim()))
+    .flatMap((m) => (m ? [{ label: m[1], text: m[2] }] : []));
+  return JSON.stringify({ parts: parts.length ? parts : [{ label: "not_sure", text: text.trim() }], ingredient_numbers: [] });
+}
 
 let client: Anthropic | null = null;
 export function getClient() {
@@ -135,9 +154,12 @@ export async function askRecipeQuestion(recipe: Recipe, result: AnalysisResult, 
   if (aiProvider() === "gemini") {
     return geminiJSON({
       system: SYSTEM + GEMINI_FORMAT,
-      turns: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", text: String(m.content) })),
+      turns: messages.map((m) =>
+        m.role === "assistant" ? { role: "model" as const, text: assistantTextToJson(String(m.content)) } : { role: "user" as const, text: String(m.content) },
+      ),
       schema: GeminiAnswerSchema,
-      maxOutputTokens: 4000,
+      maxOutputTokens: 8000,
+      retries: 1,
     });
   }
 

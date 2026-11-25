@@ -18,7 +18,20 @@ type GeminiBody = {
 
 const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
 
-export async function geminiJSON<T>(opts: { system: string; turns: GeminiTurn[]; schema: ZodType<T>; maxOutputTokens: number; timeoutMs?: number }): Promise<T> {
+type GeminiOpts<T> = { system: string; turns: GeminiTurn[]; schema: ZodType<T>; maxOutputTokens: number; timeoutMs?: number; retries?: number };
+
+/** Calls Gemini. A malformed reply is retried `retries` more times (default 0); other errors are not retried. */
+export async function geminiJSON<T>(opts: GeminiOpts<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await geminiOnce(opts);
+    } catch (e) {
+      if (!(e instanceof ChatError && e.kind === "bad_output") || attempt >= (opts.retries ?? 0)) throw e;
+    }
+  }
+}
+
+async function geminiOnce<T>(opts: GeminiOpts<T>): Promise<T> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) throw new ChatError("not_configured");
   let res: Response;
@@ -46,13 +59,19 @@ export async function geminiJSON<T>(opts: { system: string; turns: GeminiTurn[];
   return parseGeminiResponse(await res.json().catch(() => null), opts.schema);
 }
 
+/** Logs why a reply was rejected (finish reason / failing field only, never the content). */
+function reject(kind: "bad_output" | "refused", reason: string): never {
+  console.error(`Gemini reply rejected (${kind}): ${reason}`);
+  throw new ChatError(kind);
+}
+
 /** Pulls the JSON answer out of a generateContent response and validates it. Exported for tests. */
 export function parseGeminiResponse<T>(body: unknown, schema: ZodType<T>): T {
   const b = body as GeminiBody | null;
-  if (b?.promptFeedback?.blockReason) throw new ChatError("refused");
+  if (b?.promptFeedback?.blockReason) reject("refused", `blockReason=${b.promptFeedback.blockReason}`);
   const cand = b?.candidates?.[0];
-  if (!cand) throw new ChatError("bad_output");
-  if (cand.finishReason && BLOCKED.has(cand.finishReason)) throw new ChatError("refused");
+  if (!cand) reject("bad_output", "no candidates");
+  if (cand.finishReason && BLOCKED.has(cand.finishReason)) reject("refused", `finishReason=${cand.finishReason}`);
   const text = (cand.content?.parts ?? [])
     .filter((p) => !p.thought && typeof p.text === "string")
     .map((p) => p.text)
@@ -64,9 +83,12 @@ export function parseGeminiResponse<T>(body: unknown, schema: ZodType<T>): T {
   try {
     json = JSON.parse(text);
   } catch {
-    throw new ChatError("bad_output");
+    reject("bad_output", `not JSON (finishReason=${cand.finishReason ?? "none"}, ${text.length} chars)`);
   }
   const parsed = schema.safeParse(json);
-  if (!parsed.success) throw new ChatError("bad_output");
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    reject("bad_output", `schema: ${issue?.path.join(".") || "(root)"} ${issue?.code ?? ""}`);
+  }
   return parsed.data;
 }

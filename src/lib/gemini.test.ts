@@ -97,3 +97,52 @@ describe("provider choice", () => {
     expect(friendlyModel("claude-haiku-5-5")).toBe("Claude Haiku 5.5");
   });
 });
+
+describe("Gemini chat answer leniency (live bad_output fix)", async () => {
+  const { GeminiAnswerSchema, normalizeLabel, assistantTextToJson } = await import("./chat");
+  it("maps label variants; unknown labels become the cautious 'not_sure'", () => {
+    expect(normalizeLabel("From the recipe")).toBe("from_recipe");
+    expect(normalizeLabel("from-recipe")).toBe("from_recipe");
+    expect(normalizeLabel("Suggestion · unverified")).toBe("suggestion");
+    expect(normalizeLabel("not-sure")).toBe("not_sure");
+    expect(normalizeLabel("correction")).toBe("not_sure");
+  });
+  it("drops empty parts, trims to 4, coerces number strings; still rejects no usable parts", () => {
+    const ok = GeminiAnswerSchema.parse({
+      parts: [{ label: "from_recipe", text: " " }, { label: "correction", text: "a" }, { label: "suggestion", text: "b" }, { label: "x", text: "c" }, { label: "x", text: "d" }, { label: "x", text: "e" }],
+      ingredient_numbers: ["2", 5, "x"],
+    });
+    expect(ok.parts.map((p) => p.text)).toEqual(["a", "b", "c", "d"]);
+    expect(ok.ingredient_numbers).toEqual([2, 5]);
+    expect(GeminiAnswerSchema.safeParse({ parts: [{ label: "from_recipe", text: "" }] }).success).toBe(false);
+    expect(GeminiAnswerSchema.safeParse({ answer: "hi" }).success).toBe(false);
+  });
+  it("sends earlier answers back in Gemini's own JSON shape", () => {
+    expect(JSON.parse(assistantTextToJson("[from_recipe] Ingredient 1 is butter.\n[not_sure] Label?"))).toEqual({
+      parts: [{ label: "from_recipe", text: "Ingredient 1 is butter." }, { label: "not_sure", text: "Label?" }],
+      ingredient_numbers: [],
+    });
+  });
+});
+
+describe("geminiJSON retry", () => {
+  beforeEach(() => vi.stubEnv("GEMINI_API_KEY", "test-key"));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  it("retries a malformed reply once, then succeeds", async () => {
+    const bodies = [reply("not json"), reply('{"parts":[{"label":"from_recipe","text":"ok"}]}')];
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(bodies.shift()), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const out = await geminiJSON({ system: "", turns: [{ role: "user", text: "q" }], schema: Schema, maxOutputTokens: 10, retries: 1 });
+    expect(out.parts[0].text).toBe("ok");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+  it("does not retry rate limits", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 429 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(geminiJSON({ system: "", turns: [{ role: "user", text: "q" }], schema: Schema, maxOutputTokens: 10, retries: 1 })).rejects.toMatchObject({ kind: "rate_limited" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
