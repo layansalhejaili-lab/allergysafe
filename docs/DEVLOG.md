@@ -195,3 +195,31 @@ Pick the five most important prompts from the transcript and paste them **verbat
 - **Results:** [TEST-RESULTS.md](TEST-RESULTS.md), Run 6.
 - **Still failing:** English → Arabic recipe translation during Google free-tier overloads.
 
+
+### Prompt 10 (verbatim, first lines)
+
+> I want to separate recipe translation from Gemini. Please make the following changes to AllergySafe: 1. Keep Gemini for Conversational AI only… 2. Use a separate, reliable translation solution for recipe ingredients and cooking instructions. Prefer a free solution… 3. Keep interface translations… built into the website without requiring an API… 6. If translation fails, display the original recipe text with a clear warning and a retry option. Never present incomplete translations as successful. 7. Do not enable paid services or billing without my approval.
+
+**Agent research:** compared free options.
+- **Google Cloud Translation and Azure:** both need a billing account or card, which rule 7 doesn't allow.
+- **MyMemory:** small, inconsistent daily limits.
+- **Cloudflare Workers AI m2m100:** a 10,000 neurons/day free allocation, but a weaker model.
+- **Chosen: DeepL API Free.** It is a dedicated translation engine. DeepL's developer page says "Start free, no credit card required", and over the quota it returns HTTP 456 (blocked, not billed). It can leave tagged text untouched, which protects quantities.
+- **Not confirmed from the docs:** Arabic support, the exact free monthly quota, and the Free-API data terms. These are to be checked with the team's key.
+
+**Agent output**
+- `src/lib/deepl.ts`:
+  - every number and fraction is wrapped in `<n>` tags with `ignore_tags`, then checked identical after translation;
+  - long recipes are split into batches;
+  - errors: 456 quota, 429/5xx retried once, 403.
+- `src/lib/translate.ts`:
+  - DeepL only, all-or-nothing;
+  - rejects untranslated lines;
+  - cached translations are tagged `deepl-1`, so old Gemini translations stored in browsers are ignored.
+- **UI:**
+  - the failure state shows the original recipe with a ⚠ warning ("Nothing was partly translated") and a Try again button;
+  - the translated label says "Machine translation by DeepL. Quantities are kept exactly as published…".
+- **Chat hardening:**
+  - a Gemini timeout now falls back to the second model;
+  - a Google 429 shows "busy, wait a minute, Retry".
+- **Tested:** [TEST-RESULTS.md](TEST-RESULTS.md), Run 7. Chat and Arabic RTL passed live. Translation awaits the team's DeepL key.

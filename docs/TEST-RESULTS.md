@@ -2,6 +2,29 @@
 
 Only checks that were actually run are listed as passed.
 
+## Run 7: translation separated from Gemini, DeepL (25 Nov 2026)
+
+**Change:**
+- Gemini answers the chat only.
+- Recipe translation uses DeepL API Free (`src/lib/deepl.ts`). Quantities are protected and checked, and translation is all-or-nothing.
+- The interface uses the built-in dictionaries.
+
+| Check | Result |
+|---|---|
+| `npm test` (adds `deepl.test.ts`: quantity protection and restore, Free endpoint and header auth, `AR`/`EN-US` codes, changed number → rejected, quota 456 not retried, 503 retried once, batching of long recipes, all-or-nothing, no key; Gemini timeout → fallback) | **68 / 68 pass** |
+| `tsc`, `npm run build`, `npm run build:offline` | Pass |
+
+**Live Production, https://allergysafe-mocha.vercel.app** (deploys `9cfb251` → `408c8c6` → `02923e2`; test profile Hazelnut + Dairy, deleted afterwards). No `DEEPL_API_KEY` was set yet.
+
+| # | Test | Result | Evidence |
+|---|---|---|---|
+| 1 | Chat: grounded answer | **Pass** | “Which ingredients contain dairy?” → ingredients 1, 5, 7 (correct), plus a Not sure part. 1.5–2.0 s |
+| 2 | Chat: uncertain answer | **Pass** | Factory/peanut question → only Not sure; check the label. 1.5 s |
+| 3 | Chat: correction | **Fail, then Pass** | First try: `gemini_timeout` (no reply in 13 s; timeouts weren't retried). Fixed in `408c8c6` (timeout → fallback model). Retest: “ingredient 2 lists only '225 g Caster sugar' and does not mention dairy”; points to Report a missed allergen. 1.5 s |
+| 4 | Chat: Arabic question | **Fail, then Pass** | Twice HTTP 429 from Google (free-tier per-minute limit after several quick questions). The chat now says “The free AI service is busy… wait about a minute, then press Retry” (`02923e2`). After a minute: Arabic answer citing ingredient 3 (4 eggs) and step 3. 3.0 s |
+| 5 | Arabic RTL interface without any translation key | **Pass** | `lang="ar"`, `dir="rtl"`, 0 English interface labels, allergen summary ٤ likely, recipe kept in English with the banner “translation service (DeepL) isn't connected” |
+| 6 | Recipe translation EN ↔ AR with DeepL | **Not run** | Needs `DEEPL_API_KEY` in Vercel (team step). |
+
 ## Run 6: live Production tests, Gemini (25 Nov 2026)
 
 **Site:** https://allergysafe-mocha.vercel.app (public, no Vercel login). **AI:** Google Gemini free tier, key set in Vercel (not shown). **Profile:** test profile “U9 Live test”, Hazelnut + Dairy, deleted afterwards. Tested in the built-in browser.
