@@ -173,6 +173,10 @@ The team chose **"Add Gemini free tier"** (verbatim button reply).
 - **Manual step for the team:** create the key in Google AI Studio and put it in `.env.local` / Vercel (SETUP.md 1b).
 - **Tested:** mocked unit tests only ([TEST-RESULTS.md](TEST-RESULTS.md), Run 5). No real Gemini call yet.
 
+### Deployment fix (25 Nov 2026)
+
+Vercel blocked the automatic deployment of commit `740cf35` because the commit author email couldn't be matched to a GitHub account. This repository's Git author email (repository setting only) was changed to the account's GitHub noreply address. Earlier commits were not rewritten. The next commit was then pushed to trigger a new deployment.
+
 ## Appendix A: the five most important prompts
 
 Pick the five most important prompts from the transcript and paste them **verbatim** (not shortened like above). Candidates so far: Prompt 1 (plan), Prompt 2 (build), Prompt 5 (switch to local profiles), Prompt 6 (Arabic detection, Wizard of Oz, translation).
