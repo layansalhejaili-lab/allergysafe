@@ -3,7 +3,7 @@ import { z } from "zod";
 import { analyzeIngredients } from "@/lib/allergens/analyze";
 import { isAllergenId } from "@/lib/allergens/data";
 import { ALLERGEN_BY_ID } from "@/lib/allergens/data";
-import { askRecipeQuestion, chatMode, ChatError, CHAT_MODEL } from "@/lib/chat";
+import { aiModel, askRecipeQuestion, chatMode, ChatError } from "@/lib/chat";
 import { enqueue, getItem } from "@/lib/wizard";
 import { rateLimited, sameOrigin } from "@/lib/guard";
 import type { Recipe } from "@/lib/recipe/types";
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
 
   try {
     const answer = await askRecipeQuestion(recipe, result, body.messages);
-    return NextResponse.json({ answer, model: CHAT_MODEL });
+    return NextResponse.json({ answer, model: aiModel() });
   } catch (e) {
     const kind = e instanceof ChatError ? e.kind : "upstream";
     return fail(kind === "rate_limited" ? 429 : kind === "not_configured" ? 503 : 502, kind);

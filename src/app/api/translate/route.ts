@@ -29,6 +29,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ translation: await translateRecipe(body.recipe, body.target) });
   } catch (e) {
     const kind = e instanceof ChatError ? e.kind : "upstream";
-    return NextResponse.json({ error: kind }, { status: kind === "not_configured" ? 503 : 502 });
+    return NextResponse.json({ error: kind }, { status: kind === "not_configured" ? 503 : kind === "rate_limited" ? 429 : 502 });
   }
 }

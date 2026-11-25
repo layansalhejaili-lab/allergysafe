@@ -1,0 +1,72 @@
+import "server-only";
+import type { ZodType } from "zod";
+import { ChatError, GEMINI_MODEL } from "./ai";
+
+/**
+ * Minimal Google Gemini API client (REST generateContent, v1beta), used when GEMINI_API_KEY is set.
+ * It asks for a JSON reply (responseMimeType) and validates it with the same zod schemas as the
+ * Claude path, so a malformed reply becomes a visible "bad_output" error, never a guessed answer.
+ */
+const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
+
+export type GeminiTurn = { role: "user" | "model"; text: string };
+
+type GeminiBody = {
+  promptFeedback?: { blockReason?: string };
+  candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+};
+
+const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
+
+export async function geminiJSON<T>(opts: { system: string; turns: GeminiTurn[]; schema: ZodType<T>; maxOutputTokens: number; timeoutMs?: number }): Promise<T> {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) throw new ChatError("not_configured");
+  let res: Response;
+  try {
+    res = await fetch(`${ENDPOINT}/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: opts.system }] },
+        contents: opts.turns.map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
+        generationConfig: { responseMimeType: "application/json", maxOutputTokens: opts.maxOutputTokens },
+      }),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000),
+      cache: "no-store",
+    });
+  } catch (e) {
+    console.error("Gemini request failed", (e as Error)?.name);
+    throw new ChatError("upstream");
+  }
+  if (res.status === 429) throw new ChatError("rate_limited");
+  if (!res.ok) {
+    console.error("Gemini API error", res.status);
+    throw new ChatError("upstream");
+  }
+  return parseGeminiResponse(await res.json().catch(() => null), opts.schema);
+}
+
+/** Pulls the JSON answer out of a generateContent response and validates it. Exported for tests. */
+export function parseGeminiResponse<T>(body: unknown, schema: ZodType<T>): T {
+  const b = body as GeminiBody | null;
+  if (b?.promptFeedback?.blockReason) throw new ChatError("refused");
+  const cand = b?.candidates?.[0];
+  if (!cand) throw new ChatError("bad_output");
+  if (cand.finishReason && BLOCKED.has(cand.finishReason)) throw new ChatError("refused");
+  const text = (cand.content?.parts ?? [])
+    .filter((p) => !p.thought && typeof p.text === "string")
+    .map((p) => p.text)
+    .join("")
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new ChatError("bad_output");
+  }
+  const parsed = schema.safeParse(json);
+  if (!parsed.success) throw new ChatError("bad_output");
+  return parsed.data;
+}

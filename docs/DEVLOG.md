@@ -151,6 +151,28 @@ Keep adding entries. Teammates should record their own manual edits here with th
 - Fix found while testing: the chat footer named "Claude Haiku 5.5" even when the chat was off. It is now shown only when the chat is connected (also on the live site).
 - **Tested:** see [TEST-RESULTS.md](TEST-RESULTS.md), Run 4.
 
+### Prompt 8 (verbatim)
+
+> is there real AI API is available without additional charges
+
+**Agent response:** searched current sources:
+- Claude's API has no ongoing free tier, only a small new-account credit whose amount isn't officially confirmed.
+- Google's Gemini API has a free tier with no card, but free-tier content may be used to improve Google's products.
+- GitHub Models was reportedly retired.
+
+The team chose **"Add Gemini free tier"** (verbatim button reply).
+
+**Agent output**
+- `src/lib/ai.ts`: provider choice. Claude if `ANTHROPIC_API_KEY` is set, else Gemini if `GEMINI_API_KEY` is set; `AI_PROVIDER` forces one.
+- `src/lib/gemini.ts`: a small REST client for Gemini `generateContent`:
+  - the key goes in a header, never the URL;
+  - it asks for a JSON reply and validates it with zod;
+  - a malformed reply becomes an error, and safety blocks become a refusal.
+- Chat and recipe translation use Gemini when it is the active provider. The grounding prompt and the labelled answer format stay the same.
+- The chat footer names the model ("Gemini 3.5 Flash-Lite") and warns that, on the free tier, Google may use questions to improve its products. Privacy text no longer names only Claude.
+- **Manual step for the team:** create the key in Google AI Studio and put it in `.env.local` / Vercel (SETUP.md 1b).
+- **Tested:** mocked unit tests only ([TEST-RESULTS.md](TEST-RESULTS.md), Run 5). No real Gemini call yet.
+
 ## Appendix A: the five most important prompts
 
 Pick the five most important prompts from the transcript and paste them **verbatim** (not shortened like above). Candidates so far: Prompt 1 (plan), Prompt 2 (build), Prompt 5 (switch to local profiles), Prompt 6 (Arabic detection, Wizard of Oz, translation).

@@ -60,7 +60,7 @@ This is **not** real or secure authentication and must not be described as such 
   - edit allergies (the same saved recipe re-adapts and says the profile changed);
   - turn personalisation off.
 
-**2. Conversational (Claude API, text).** Code: `src/lib/chat.ts`, `src/app/api/chat/route.ts`, `src/components/ChatPanel.tsx`.
+**2. Conversational (Claude API or Gemini API, text).** Code: `src/lib/chat.ts`, `src/lib/gemini.ts`, `src/app/api/chat/route.ts`, `src/components/ChatPanel.tsx`.
 
 - **Input:** the question, the saved recipe, the allergy list and the swap choices. The profile name is never sent. The server recomputes the rule findings itself.
 - **Output:** 1–4 labelled parts: **From the recipe**, **Suggestion · unverified**, **Not sure**.
@@ -70,9 +70,9 @@ This is **not** real or secure authentication and must not be described as such 
   - Retry;
   - Clear conversation;
   - Close.
-- **Model:** `claude-haiku-5-5` by default (cost estimate in SETUP.md).
+- **Model:** `claude-haiku-5-5` by default (pay-as-you-go, cost estimate in SETUP.md), or Google `gemini-3.5-flash-lite` on Gemini's **free tier** when only `GEMINI_API_KEY` is set (SETUP.md 1b). On the free tier Google may use the content to improve its products; the chat footer says so. Gemini replies are checked against the same answer format, and a malformed reply is shown as an error, not guessed.
 - **Modes** (`src/lib/chat.ts`):
-  - **AI**: when `ANTHROPIC_API_KEY` is set.
+  - **AI**: when `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` is set (Claude is preferred; `AI_PROVIDER` forces one).
   - **Disclosed Wizard of Oz**: when only `WIZARD_PIN` is set (or `CHAT_MODE=wizard`). A study team member answers from `/wizard` in the same labelled format, and the chat shows "Prototype assistant". This must be declared in M3 Part 2; see SETUP.md.
   - **Off**: neither is set; the chat says it isn't connected. It never shows canned replies.
 
@@ -80,7 +80,7 @@ This is **not** real or secure authentication and must not be described as such 
 
 - **Arabic allergen detection:** each rule also has Arabic words. Matching ignores diacritics and hamza/ة/ى spelling variants, and accepts attached و/ف/ب/ل/ك and ال (e.g. "والزبدة", "بالبيض") but not longer words (so "بيضاء" ≠ "بيض"). Exceptions include "جوز الهند" (coconut), "جوزة الطيب" (nutmeg) and "حليب جوز الهند" (coconut milk).
 - **Arabic recipe sites:** many don't publish standard recipe data. If a page has an "المكونات"/"Ingredients" heading with a list **and** a "طريقة التحضير"/"Method" heading with a list, AllergySafe reads those. S3 then shows a note to compare with the original. Tested on Mawdoo3, Edarabia, Al-Ain and Puck Arabia; some sites (Atyab Tabkha, Cookpad) block automated readers.
-- **Translation:** the whole interface switches language. When the recipe's own text is in the other language, it is machine-translated with the Claude API (cached per recipe, labelled, with "Show original"). Without a key, a banner says the recipe stays in its original language. Allergen rules always run on the original text.
+- **Translation:** the whole interface switches language. When the recipe's own text is in the other language, it is machine-translated with the connected AI service (Claude or Gemini) (cached per recipe, labelled, with "Show original"). Without a key, a banner says the recipe stays in its original language. Allergen rules always run on the original text.
 
 ## Running it
 
@@ -118,7 +118,7 @@ Use the live site (or `npm run dev`) to demo real link extraction, the chat or W
 
 The prototype has no database. The server does only two things that a browser can't do safely:
 1. **`/api/extract`**: fetches the recipe page and parses it (see below).
-2. **`/api/chat`**: calls the Claude API with a key that never reaches the browser.
+2. **`/api/chat`** (and `/api/translate`): calls the Claude or Gemini API with a key that never reaches the browser.
 
 Both endpoints:
 - refuse requests from other websites (same-origin check);
@@ -163,5 +163,5 @@ AllergySafe never substitutes a sample recipe and never bypasses blocks.
 
 - Profiles and history exist only in one browser. They don't sync between devices and are lost if browser data is cleared.
 - Chat conversations aren't saved; they reset when you leave the page.
-- The chat needs either an `ANTHROPIC_API_KEY` (AI) or a `WIZARD_PIN` (Wizard of Oz); recipe translation needs the key.
+- The chat needs an `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` (AI), or a `WIZARD_PIN` (Wizard of Oz); recipe translation needs one of the AI keys.
 - The Wizard of Oz queue works on a single running server (the study laptop), not reliably on Vercel.

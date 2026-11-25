@@ -101,7 +101,7 @@ export function WizardConsole({ authed, configured, mode }: { authed: boolean; c
             label your own ideas as suggestions and use “Not sure” when the recipe doesn't say. Declare this method in M3 Part 2.
           </p>
           {mode !== "wizard" && (
-            <div className="notice notice-warn small"><Icon name="info" /> <span>The chat is currently in “{mode}” mode, so participant questions will not arrive here. Set WIZARD_PIN (and CHAT_MODE=wizard if a Claude key is also set) and restart.</span></div>
+            <div className="notice notice-warn small"><Icon name="info" /> <span>The chat is currently in “{mode}” mode, so participant questions will not arrive here. Set WIZARD_PIN (and CHAT_MODE=wizard if a Claude or Gemini key is also set) and restart.</span></div>
           )}
         </header>
 

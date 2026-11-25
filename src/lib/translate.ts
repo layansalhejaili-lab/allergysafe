@@ -2,7 +2,9 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { aiConfigured, CHAT_MODEL, ChatError, getClient } from "./chat";
+import { aiConfigured, aiProvider, ChatError, CLAUDE_MODEL } from "./ai";
+import { getClient } from "./chat";
+import { geminiJSON } from "./gemini";
 
 /**
  * Machine translation of recipe text (title, ingredient lines, steps) between English and Arabic,
@@ -24,13 +26,25 @@ Rules:
 export async function translateRecipe(text: RecipeText, target: "en" | "ar"): Promise<RecipeText> {
   if (!aiConfigured()) throw new ChatError("not_configured");
   const lang = target === "ar" ? "Modern Standard Arabic" : "English";
+  const content = `Target language: ${lang}\n<recipe>${JSON.stringify(text)}</recipe>`;
+  if (aiProvider() === "gemini") {
+    const out = await geminiJSON({
+      system: `${SYSTEM}\nReturn ONLY a JSON object with the keys "title" (string), "ingredients" (array of strings) and "instructions" (array of strings).`,
+      turns: [{ role: "user", text: content }],
+      schema: Out,
+      maxOutputTokens: 16000,
+      timeoutMs: 50_000,
+    });
+    if (out.ingredients.length !== text.ingredients.length || out.instructions.length !== text.instructions.length) throw new ChatError("bad_output");
+    return out;
+  }
   try {
     const res = await getClient().messages.parse({
-      model: CHAT_MODEL,
+      model: CLAUDE_MODEL,
       max_tokens: 8000,
       system: SYSTEM,
       output_config: { effort: "low", format: zodOutputFormat(Out) },
-      messages: [{ role: "user", content: `Target language: ${lang}\n<recipe>${JSON.stringify(text)}</recipe>` }],
+      messages: [{ role: "user", content }],
     });
     if (res.stop_reason === "refusal") throw new ChatError("refused");
     const out = res.parsed_output;

@@ -2,6 +2,21 @@
 
 Only checks that were actually run are listed as passed.
 
+## Run 5: Gemini free-tier option (25 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `npm test` (adds `src/lib/gemini.test.ts`: response parsing, fenced JSON, thought parts skipped, malformed reply → error, safety block → refusal, key sent in header not URL, user/model roles, 429 → rate limit, no key → not configured, provider choice, model names) | **48 / 48 pass** |
+| `npx tsc --noEmit`, `npm run build`, `npm run build:offline` | Pass |
+
+The request format follows Google's generateContent REST docs (read 25 Nov 2026), and the calls are mocked in the tests.
+
+**Not verified:** a real Gemini API call. It needs a `GEMINI_API_KEY`. After adding the key, test:
+- a grounded answer;
+- a "Not sure" answer;
+- a "That's wrong" correction;
+- Arabic ↔ English recipe translation.
+
 ## Run 4: offline demo file (22 Nov 2026)
 
 `npm run build:offline` → `offline/AllergySafe-offline-demo.html` (394 KB). `tsc` passes and 39 / 39 unit tests pass.

@@ -45,6 +45,26 @@ How the key is protected:
 - The prompt contains the recipe and allergy list, never the profile name.
 - Until the key is set, the chat panel says it isn't connected. It never shows invented answers.
 
+## 1b. Free alternative: Google Gemini API (free tier)
+
+If the team doesn't want to pay for Claude, AllergySafe can use **Google's Gemini API free tier** for both the chat and recipe translation. No credit card is needed.
+
+**Model:** `gemini-3.5-flash-lite` by default. Google's models page marks it "Stable", and the pricing page lists it as free of charge on the free tier (both checked 25 Nov 2026). You can change it with `GEMINI_MODEL`.
+
+**Before you choose it, know the trade-offs:**
+- **Privacy:** Google's pricing page says free-tier content is "used to improve our products". AllergySafe sends the recipe, the allergy list and the questions, never the profile name. The chat footer tells users not to type personal details. Say this in the report.
+- **Limits:** free-tier requests per minute and per day are limited and can change. If the limit is reached, the chat shows its "too many questions" message. Check the current limits in AI Studio before the study.
+- **Report:** in Part 2, say the conversational layer uses Google Gemini (free tier), not Claude.
+
+**Steps**
+1. Go to https://aistudio.google.com and sign in with a team Google account.
+2. Click **Get API key → Create API key** and copy it once.
+3. Open `.env.local`, set `GEMINI_API_KEY=` to the key, save, and restart `npm run dev`.
+4. Leave `ANTHROPIC_API_KEY` empty. If both keys are set, Claude is used unless you add `AI_PROVIDER=gemini`.
+5. For Vercel, add `GEMINI_API_KEY` under **Environment Variables** and redeploy.
+
+The key is read only on the server (`src/lib/gemini.ts`) and sent to Google in a request header, never in the page or the URL. Never paste it into chat, screenshots or Git.
+
 ## 2. No key yet? Disclosed Wizard of Oz chat
 
 The M3 brief allows **Wizard of Oz** (a teammate plays the AI) if you declare it in Part 2. AllergySafe supports it so the conversational layer still works in sessions:

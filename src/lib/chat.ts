@@ -5,6 +5,8 @@ import { z } from "zod";
 import type { AnalysisResult } from "./allergens/analyze";
 import { ALLERGEN_BY_ID } from "./allergens/data";
 import type { Recipe } from "./recipe/types";
+import { aiConfigured, aiProvider, ChatError, CLAUDE_MODEL } from "./ai";
+import { geminiJSON } from "./gemini";
 
 /**
  * Conversational AI layer: grounded Q&A about the currently loaded recipe.
@@ -12,13 +14,11 @@ import type { Recipe } from "./recipe/types";
  * list. Never the user's name or email (SPEC §7).
  */
 
-export const CHAT_MODEL = process.env.ANTHROPIC_MODEL?.trim() || "claude-haiku-5-5";
-/** A Claude API key is configured on the server (needed for real AI chat and recipe translation). */
-export const aiConfigured = () => !!process.env.ANTHROPIC_API_KEY?.trim();
+export { aiConfigured, aiModel, aiProvider, ChatError } from "./ai";
 
 /**
  * How the conversational layer is answered:
- * - "ai": Claude API (needs ANTHROPIC_API_KEY)
+ * - "ai": a real model: Claude API (ANTHROPIC_API_KEY) or Google Gemini API (GEMINI_API_KEY), see ./ai.ts
  * - "wizard": disclosed Wizard of Oz — a study team member answers from /wizard (needs WIZARD_PIN)
  * - "off": neither is set up; the chat says so
  * CHAT_MODE forces a mode; by default AI is used when a key exists, otherwise the wizard if a PIN exists.
@@ -98,11 +98,23 @@ Output format: split your answer into 1-4 parts, each with a label:
 - "not_sure": what you cannot determine and why.
 Also list the ingredient numbers you referred to in ingredient_numbers.`;
 
-export class ChatError extends Error {
-  constructor(public kind: "not_configured" | "rate_limited" | "upstream" | "refused" | "bad_output") {
-    super(kind);
-  }
-}
+/** Gemini has no zod output helper here, so the shape is spelled out and the reply is validated. */
+const GEMINI_FORMAT = `
+Return ONLY a JSON object, with no other text, in exactly this shape:
+{"parts":[{"label":"from_recipe","text":"..."}],"ingredient_numbers":[1]}
+"label" must be one of "from_recipe", "suggestion", "not_sure". Use 1-4 parts.`;
+
+/** Lenient on count limits (trimmed), strict on structure and labels. */
+const GeminiAnswerSchema = z.object({
+  parts: z
+    .array(z.object({ label: z.enum(["from_recipe", "suggestion", "not_sure"]), text: z.string().min(1) }))
+    .min(1)
+    .transform((p) => p.slice(0, 4)),
+  ingredient_numbers: z
+    .array(z.number())
+    .optional()
+    .transform((n) => (n ?? []).filter(Number.isInteger).slice(0, 20)),
+});
 
 let client: Anthropic | null = null;
 export function getClient() {
@@ -120,9 +132,18 @@ export async function askRecipeQuestion(recipe: Recipe, result: AnalysisResult, 
   });
   if (messages[0]?.role !== "user") throw new ChatError("bad_output");
 
+  if (aiProvider() === "gemini") {
+    return geminiJSON({
+      system: SYSTEM + GEMINI_FORMAT,
+      turns: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", text: String(m.content) })),
+      schema: GeminiAnswerSchema,
+      maxOutputTokens: 4000,
+    });
+  }
+
   try {
     const response = await getClient().messages.parse({
-      model: CHAT_MODEL,
+      model: CLAUDE_MODEL,
       max_tokens: 2000,
       system: SYSTEM,
       output_config: { effort: "low", format: zodOutputFormat(AnswerSchema) },
