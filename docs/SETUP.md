@@ -13,7 +13,7 @@ Never paste a key into chat, a screenshot, the report or a Git commit. Keys go i
 
 ## 1. Anthropic API (conversational AI): recommended model Claude Haiku 5.5
 
-**This key also turns on recipe translation:** when the recipe's language differs from the interface (an Arabic recipe in the English interface, or the reverse), the recipe text is machine-translated so the whole page reads in one language. Allergen checks always use the original wording.
+**Recipe translation is separate:** since 25 Nov 2026 recipe text is translated with DeepL (section 1c), not with the chat AI. This key is only for the chat.
 
 **Why Haiku 5.5:** the chat answers short questions about one recipe that is already in the prompt. That's a simple grounded Q&A job, and Haiku 5.5 is the lowest-cost current Claude model. The app asks for a structured answer (recipe fact / unverified suggestion / not sure) at low effort to keep answers quick and cheap. You can change the model later with one setting (`ANTHROPIC_MODEL`).
 
@@ -47,13 +47,13 @@ How the key is protected:
 
 ## 1b. Free alternative: Google Gemini API (free tier)
 
-If the team doesn't want to pay for Claude, AllergySafe can use **Google's Gemini API free tier** for both the chat and recipe translation. No credit card is needed.
+If the team doesn't want to pay for Claude, AllergySafe can use **Google's Gemini API free tier** for the chat. (Recipe translation uses DeepL, section 1c.) No credit card is needed.
 
 **Model:** `gemini-3.5-flash-lite` by default. Google's models page marks it "Stable", and the pricing page lists it as free of charge on the free tier (both checked 25 Nov 2026). You can change it with `GEMINI_MODEL`.
 
 **Before you choose it, know the trade-offs:**
 - **Privacy:** Google's pricing page says free-tier content is "used to improve our products". AllergySafe sends the recipe, the allergy list and the questions, never the profile name. The chat footer tells users not to type personal details. Say this in the report.
-- **Reliability:** in live tests (25 Nov) Google sometimes answered 503 "overloaded". AllergySafe retries and falls back to `gemini-3.8-flash` (`GEMINI_FALLBACK_MODEL`), but English → Arabic recipe translation still failed several times in a row. Test right before a session.
+- **Reliability:** in live tests (25 Nov) Google sometimes answered 503 "overloaded". AllergySafe retries and falls back to `gemini-3.8-flash` (`GEMINI_FALLBACK_MODEL`). If both are busy, the chat says it couldn't answer and offers Retry. This is why translation was moved to DeepL.
 - **Limits:** free-tier requests per minute and per day are limited and can change. If the limit is reached, the chat shows its "too many questions" message. Check the current limits in AI Studio before the study.
 - **Report:** in Part 2, say the conversational layer uses Google Gemini (free tier), not Claude.
 
@@ -65,6 +65,35 @@ If the team doesn't want to pay for Claude, AllergySafe can use **Google's Gemin
 5. For Vercel, add `GEMINI_API_KEY` under **Environment Variables** and redeploy.
 
 The key is read only on the server (`src/lib/gemini.ts`) and sent to Google in a request header, never in the page or the URL. Never paste it into chat, screenshots or Git.
+
+## 1c. Recipe translation: DeepL API Free (recommended, free)
+
+Recipe text (title, ingredients, steps) is translated with **DeepL**, a dedicated translation service, separately from the chat. The interface (buttons, headings, warnings, navigation) is translated by AllergySafe's own built-in dictionaries and needs no API, so Arabic RTL works with or without any key.
+
+**Why DeepL:**
+- It is a dedicated translation engine, not a chat model, so it doesn't invent, merge or skip lines.
+- DeepL's developer page says "Start free, no credit card required". When the free quota is used up it answers "quota exceeded" (HTTP 456), so you are blocked, not billed.
+- It can leave marked parts untouched. AllergySafe marks every number and fraction, so quantities come back exactly as published and are then checked.
+
+**Limits (check them when you sign up; the docs we could read didn't show every detail):**
+- **Free quota:** a monthly character limit. One recipe is roughly 1,500–3,000 characters, so a 500,000-character quota would cover hundreds of recipes. Check your own quota in the DeepL account.
+- **Arabic support:** must be confirmed with your key. The live test checks it.
+- **Privacy:** only the recipe text (public web content) is sent, never the profile name or allergies. We could not confirm DeepL's Free-API data terms; read them at sign-up and mention this in the report.
+- **Accuracy:** machine translation can still mistranslate an ingredient name. The page labels it, offers Show original, and allergens are always checked on the original text.
+
+**What happens on failure:** the whole translation is rejected (never shown half-done) if:
+- any line comes back untranslated;
+- any number changed;
+- DeepL is busy, the quota is used up, or the key is wrong.
+
+The page then shows the original recipe with a warning and **Try again**.
+
+**Steps**
+1. Go to https://www.deepl.com/pro-api and choose the **DeepL API Free** plan. Don't pick a paid plan or a trial.
+2. Create the account. If it asks for a payment method, stop and tell the team; don't add one without approval.
+3. Open **Account → API Keys** and copy the key. Free keys end in `:fx`.
+4. In Vercel → allergysafe → **Settings → Environment Variables**, add `DEEPL_API_KEY` for Production, save, then **Deployments → ⋯ → Redeploy** the latest deployment.
+5. For local use, put it after `DEEPL_API_KEY=` in `.env.local`.
 
 ## 2. No key yet? Disclosed Wizard of Oz chat
 

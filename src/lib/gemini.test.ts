@@ -215,3 +215,22 @@ describe("Gemini fallback model on overload (live gemini_503)", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
+
+describe("Gemini timeout handling", () => {
+  beforeEach(() => vi.stubEnv("GEMINI_API_KEY", "test-key"));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  it("retries a timed-out request on the fallback model", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      urls.push(url);
+      if (urls.length === 1) throw Object.assign(new Error("timed out"), { name: "TimeoutError" });
+      return new Response(JSON.stringify(reply('{"parts":[{"label":"not_sure","text":"ok"}]}')), { status: 200 });
+    }));
+    const out = await geminiJSON({ system: "", turns: [{ role: "user", text: "q" }], schema: Schema, maxOutputTokens: 10, retries: 0 });
+    expect(out.parts[0].text).toBe("ok");
+    expect(urls[1]).toContain("gemini-3.8-flash");
+  });
+});

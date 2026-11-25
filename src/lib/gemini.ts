@@ -22,8 +22,8 @@ type GeminiOpts<T> = { system: string; turns: GeminiTurn[]; schema: ZodType<T>; 
 
 /** A temporary Google-side failure (HTTP 5xx, e.g. "model overloaded"), worth one more try. */
 class TransientError extends ChatError {
-  constructor(status: number) {
-    super("upstream", `gemini_${status}`);
+  constructor(what: number | "timeout") {
+    super("upstream", `gemini_${what}`);
   }
 }
 
@@ -75,7 +75,8 @@ async function geminiOnce<T>(opts: GeminiOpts<T>, model: string): Promise<T> {
   } catch (e) {
     const name = (e as Error)?.name;
     console.error("Gemini request failed", name);
-    throw new ChatError("upstream", name === "TimeoutError" ? "gemini_timeout" : "gemini_network");
+    // A hang (seen live on a correction) is treated like an overload: retried on the fallback model.
+    throw name === "TimeoutError" ? new TransientError("timeout") : new ChatError("upstream", "gemini_network");
   }
   if (res.status === 429) throw new ChatError("rate_limited");
   if (!res.ok) {
