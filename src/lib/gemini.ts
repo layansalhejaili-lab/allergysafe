@@ -1,6 +1,6 @@
 import "server-only";
 import type { ZodType } from "zod";
-import { ChatError, GEMINI_MODEL } from "./ai";
+import { ChatError, GEMINI_FALLBACK_MODEL, GEMINI_MODEL } from "./ai";
 
 /**
  * Minimal Google Gemini API client (REST generateContent, v1beta), used when GEMINI_API_KEY is set.
@@ -28,27 +28,40 @@ class TransientError extends ChatError {
 }
 
 /**
- * Calls Gemini. A malformed reply or a temporary 5xx error is retried `retries` more times
- * (default 0). Rate limits (429) and other errors are not retried.
+ * Calls Gemini. A malformed reply is retried `retries` more times (default 0). A temporary 5xx
+ * ("model overloaded", seen live on the free tier) switches to the fallback model for the remaining
+ * attempts, plus one extra attempt when a fallback exists. Rate limits (429) and other errors are not retried.
  */
 export async function geminiJSON<T>(opts: GeminiOpts<T>): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
+  let model = GEMINI_MODEL;
+  let budget = opts.retries ?? 0;
+  let usedFallbackBonus = false;
+  for (;;) {
     try {
-      return await geminiOnce(opts);
+      return await geminiOnce(opts, model);
     } catch (e) {
-      const retryable = e instanceof TransientError || (e instanceof ChatError && e.kind === "bad_output");
-      if (!retryable || attempt >= (opts.retries ?? 0)) throw e;
-      if (e instanceof TransientError) await new Promise((r) => setTimeout(r, 800));
+      const transient = e instanceof TransientError;
+      const retryable = transient || (e instanceof ChatError && e.kind === "bad_output");
+      if (transient && GEMINI_FALLBACK_MODEL && model !== GEMINI_FALLBACK_MODEL) {
+        model = GEMINI_FALLBACK_MODEL;
+        if (!usedFallbackBonus) {
+          usedFallbackBonus = true;
+          budget++;
+        }
+      }
+      if (!retryable || budget <= 0) throw e;
+      budget--;
+      if (transient) await new Promise((r) => setTimeout(r, 800));
     }
   }
 }
 
-async function geminiOnce<T>(opts: GeminiOpts<T>): Promise<T> {
+async function geminiOnce<T>(opts: GeminiOpts<T>, model: string): Promise<T> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) throw new ChatError("not_configured");
   let res: Response;
   try {
-    res = await fetch(`${ENDPOINT}/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
+    res = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({

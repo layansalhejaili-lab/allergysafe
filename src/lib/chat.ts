@@ -159,6 +159,7 @@ export async function askRecipeQuestion(recipe: Recipe, result: AnalysisResult, 
       ),
       schema: GeminiAnswerSchema,
       maxOutputTokens: 8000,
+      timeoutMs: 13_000, // up to 3 attempts must fit in the route's 45 s limit
       retries: 1,
     });
   }

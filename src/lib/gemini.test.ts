@@ -186,3 +186,32 @@ describe("geminiJSON transient errors", () => {
     expect(bad).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Gemini fallback model on overload (live gemini_503)", () => {
+  beforeEach(() => vi.stubEnv("GEMINI_API_KEY", "test-key"));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  it("switches to gemini-3.8-flash after a 503 and reports both models to users", async () => {
+    const urls: string[] = [];
+    const fetchMock = vi.fn(async (url: string) => {
+      urls.push(url);
+      return urls.length === 1
+        ? new Response("{}", { status: 503 })
+        : new Response(JSON.stringify(reply('{"parts":[{"label":"from_recipe","text":"ok"}]}')), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const out = await geminiJSON({ system: "", turns: [{ role: "user", text: "q" }], schema: Schema, maxOutputTokens: 10, retries: 0 });
+    expect(out.parts[0].text).toBe("ok");
+    expect(urls[0]).toContain("/gemini-3.5-flash-lite:generateContent");
+    expect(urls[1]).toContain("/gemini-3.8-flash:generateContent");
+    expect(friendlyModel("gemini-3.5-flash-lite+gemini-3.8-flash")).toBe("Gemini 3.5 Flash-Lite / Gemini 3.8 Flash");
+  });
+  it("gives up after the fallback is also overloaded", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(geminiJSON({ system: "", turns: [{ role: "user", text: "q" }], schema: Schema, maxOutputTokens: 10, retries: 1 })).rejects.toMatchObject({ kind: "upstream", detail: "gemini_503" });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+});

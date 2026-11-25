@@ -51,7 +51,7 @@ export async function translateRecipe(text: RecipeText, target: "en" | "ar"): Pr
       turns: [{ role: "user", text: content }],
       schema: Out.refine((o) => looksTranslated(text, o, target), { message: "not translated" }),
       maxOutputTokens: 16000,
-      timeoutMs: 50_000,
+      timeoutMs: 18_000, // up to 3 attempts must fit in the route's 60 s limit
       retries: 1,
     });
     return out;

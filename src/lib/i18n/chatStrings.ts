@@ -14,6 +14,7 @@ export function chatStringsFor(t: Dict, model: string, mode: "ai" | "wizard" | "
 
 /** "claude-haiku-5-5" → "Claude Haiku 5.5", "gemini-3.5-flash-lite" → "Gemini 3.5 Flash-Lite" for display. */
 export function friendlyModel(id: string): string {
+  if (id.includes("+")) return id.split("+").map(friendlyModel).join(" / ");
   const g = /^gemini-(\d+(?:\.\d+)?)-([a-z0-9-]+)$/.exec(id);
   if (g) return `Gemini ${g[1]} ${g[2].split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("-")}`;
   const m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?$/.exec(id);
