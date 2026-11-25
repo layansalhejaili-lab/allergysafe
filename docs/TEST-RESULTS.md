@@ -2,6 +2,33 @@
 
 Only checks that were actually run are listed as passed.
 
+## Run 6: live Production tests, Gemini (25 Nov 2026)
+
+**Site:** https://allergysafe-mocha.vercel.app (public, no Vercel login). **AI:** Google Gemini free tier, key set in Vercel (not shown). **Profile:** test profile “U9 Live test”, Hazelnut + Dairy, deleted afterwards. Tested in the built-in browser.
+
+**Deployment**
+- Vercel blocked commit `740cf35` because the commit author email didn't match a GitHub account.
+- This repository's author email was set to the GitHub noreply address, and commit `5106992` deployed.
+- Later fixes `d90c088` → `1ec25f5` → `6aef9ff` → `721b7e4` → `d638290` all deployed automatically.
+
+| # | Test | Result | Evidence |
+|---|---|---|---|
+| 1 | Live recipe extraction | **Pass** | Taming Twins Nutella cake: 4 likely (same as local) |
+| 2 | Conversational AI, grounded answer | **Pass** | “Which ingredients contain dairy?” → From the recipe: ingredients 1 (butter), 5 and 7 (Nutella), matching the page; plus a Not sure part about branded items. 3.0 s |
+| 3 | Uncertain answer | **Pass** | “Is the Nutella made in a factory that also handles peanuts?” → only **Not sure**: the recipe doesn't say; check the label. 2.0 s |
+| 4a | User correction (first try) | **Fail** | “That's wrong: caster sugar (ingredient 2) contains dairy” → `502 bad_output` (Gemini reply didn't match the answer format). Fixed in `d90c088`: earlier answers are sent back in Gemini's JSON shape, label variants are accepted, and one retry is allowed |
+| 4b | User correction (after fix) | **Pass** | Same correction → From the recipe: “ingredient 2 lists only 225 g Caster sugar and does not mention dairy”; Not sure: check the label, use “Report a missed allergen”. It did not simply agree |
+| 5 | Arabic question in chat | **Pass after one manual Retry** | First try `502 upstream` (Google error). After Retry: answer in Arabic citing ingredient 3 (eggs) and the step that beats them. On `d638290`: Arabic dairy question answered in 2.1 s citing ingredients 10 (butter) and 16 (cream cheese), both correct |
+| 6a | Translation EN → AR (first version) | **Fail** | Only the title was translated. All 7 ingredient lines and 10 steps came back in English, but were labelled “machine translation”. Fixed in `1ec25f5`: the server now checks the output really is Arabic/English, retries, and otherwise shows “translation failed, try again” |
+| 6b | Translation AR → EN | **Pass** | Al-Ain tea cake in the English interface: title, 8/8 ingredient lines and steps in English, labelled, with “Show original”. Allergens checked on the Arabic original (2 likely) |
+| 6c | Translation EN → AR (after fixes) | **Fail (Google overload)** | Budget Bytes pasta in the Arabic interface: the page showed the honest “translation failed” state 4 times. Error code `gemini_503` (model overloaded), even with the fallback model added in `d638290`. Direct requests with the same text: 1 of 2, then 1 of 3 succeeded, with real Arabic lines (e.g. “2 ملعقة صغيرة بابريكا مدخنة”). No false translations were shown |
+| 7 | Chat footer disclosure | **Pass** | “Answers by Gemini 3.5 Flash-Lite / Gemini 3.8 Flash (the second when the first is busy) via Google's free Gemini API… Google may use questions… don't type personal details” (English and Arabic) |
+| 8 | Cross-site request to `/api/extract` | **Pass** | 403 |
+
+**Conclusion:** the conversational layer works live: grounded answers, uncertainty and correction all passed. Gemini's free tier is unreliable at times (HTTP 503 / timeouts). Recipe translation is the most affected, because it sends the longest requests. When it fails, the app says so and offers Try again; it never shows untranslated text as a translation. For the study and the video, test right before the session, use Retry when needed, or use a paid key (Claude, or Gemini paid tier) for more reliable answers.
+
+**Unit tests after these fixes:** 59 / 59 pass; `tsc` and `npm run build` pass.
+
 ## Run 5: Gemini free-tier option (25 Nov 2026)
 
 | Check | Result |

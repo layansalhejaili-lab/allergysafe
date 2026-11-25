@@ -180,3 +180,18 @@ Vercel blocked the automatic deployment of commit `740cf35` because the commit a
 ## Appendix A: the five most important prompts
 
 Pick the five most important prompts from the transcript and paste them **verbatim** (not shortened like above). Candidates so far: Prompt 1 (plan), Prompt 2 (build), Prompt 5 (switch to local profiles), Prompt 6 (Arabic detection, Wizard of Oz, translation).
+
+### Prompt 9 (verbatim, first lines)
+
+> I have added GEMINI_API_KEY to Vercel and redeployed AllergySafe. Please check whether the latest Gemini integration and bilingual translation changes are committed and pushed to GitHub. Verify that the current Production deployment contains those changes. If not, push the latest code and deploy it. Then test the live Conversational AI, an uncertain answer, user correction, and Arabic/English translation on the deployed website.
+
+**Agent work:**
+- Found that the Gemini work wasn't committed. Committed and pushed it.
+- Diagnosed two Vercel blockers: the commit author email, and Vercel Authentication. The team fixed the protection setting and supplied the URL.
+- Ran the live tests and fixed three problems found in them:
+  - a correction reply in the wrong format (`d90c088`);
+  - untranslated text labelled as a translation (`1ec25f5`);
+  - Google 503 overloads, handled with a retry, a content-free error code and a fallback model (`6aef9ff`, `721b7e4`, `d638290`).
+- **Results:** [TEST-RESULTS.md](TEST-RESULTS.md), Run 6.
+- **Still failing:** English → Arabic recipe translation during Google free-tier overloads.
+

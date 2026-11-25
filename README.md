@@ -165,3 +165,4 @@ AllergySafe never substitutes a sample recipe and never bypasses blocks.
 - Chat conversations aren't saved; they reset when you leave the page.
 - The chat needs an `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` (AI), or a `WIZARD_PIN` (Wizard of Oz); recipe translation needs one of the AI keys.
 - The Wizard of Oz queue works on a single running server (the study laptop), not reliably on Vercel.
+- Gemini's free tier is sometimes overloaded (HTTP 503). The chat and translation retry once and fall back to a second free model. If that also fails, the user sees “couldn't answer / translation failed” with Retry. Long English → Arabic recipe translations were the most affected in live tests (TEST-RESULTS Run 6).

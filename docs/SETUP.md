@@ -53,6 +53,7 @@ If the team doesn't want to pay for Claude, AllergySafe can use **Google's Gemin
 
 **Before you choose it, know the trade-offs:**
 - **Privacy:** Google's pricing page says free-tier content is "used to improve our products". AllergySafe sends the recipe, the allergy list and the questions, never the profile name. The chat footer tells users not to type personal details. Say this in the report.
+- **Reliability:** in live tests (25 Nov) Google sometimes answered 503 "overloaded". AllergySafe retries and falls back to `gemini-3.8-flash` (`GEMINI_FALLBACK_MODEL`), but English → Arabic recipe translation still failed several times in a row. Test right before a session.
 - **Limits:** free-tier requests per minute and per day are limited and can change. If the limit is reached, the chat shows its "too many questions" message. Check the current limits in AI Studio before the study.
 - **Report:** in Part 2, say the conversational layer uses Google Gemini (free tier), not Claude.
 
