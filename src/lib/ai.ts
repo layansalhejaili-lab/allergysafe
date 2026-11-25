@@ -30,7 +30,11 @@ export const aiConfigured = () => aiProvider() !== null;
 export const aiModel = () => (aiProvider() === "gemini" ? GEMINI_MODEL : CLAUDE_MODEL);
 
 export class ChatError extends Error {
-  constructor(public kind: "not_configured" | "rate_limited" | "upstream" | "refused" | "bad_output") {
+  /** detail: a short, content-free diagnostic such as "gemini_503" (safe to show; never includes keys or text). */
+  constructor(
+    public kind: "not_configured" | "rate_limited" | "upstream" | "refused" | "bad_output",
+    public detail?: string,
+  ) {
     super(kind);
   }
 }

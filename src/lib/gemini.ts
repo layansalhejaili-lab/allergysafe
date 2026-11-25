@@ -22,8 +22,8 @@ type GeminiOpts<T> = { system: string; turns: GeminiTurn[]; schema: ZodType<T>; 
 
 /** A temporary Google-side failure (HTTP 5xx, e.g. "model overloaded"), worth one more try. */
 class TransientError extends ChatError {
-  constructor() {
-    super("upstream");
+  constructor(status: number) {
+    super("upstream", `gemini_${status}`);
   }
 }
 
@@ -60,13 +60,14 @@ async function geminiOnce<T>(opts: GeminiOpts<T>): Promise<T> {
       cache: "no-store",
     });
   } catch (e) {
-    console.error("Gemini request failed", (e as Error)?.name);
-    throw new ChatError("upstream");
+    const name = (e as Error)?.name;
+    console.error("Gemini request failed", name);
+    throw new ChatError("upstream", name === "TimeoutError" ? "gemini_timeout" : "gemini_network");
   }
   if (res.status === 429) throw new ChatError("rate_limited");
   if (!res.ok) {
     console.error("Gemini API error", res.status);
-    throw res.status >= 500 ? new TransientError() : new ChatError("upstream");
+    throw res.status >= 500 ? new TransientError(res.status) : new ChatError("upstream", `gemini_${res.status}`);
   }
   return parseGeminiResponse(await res.json().catch(() => null), opts.schema);
 }

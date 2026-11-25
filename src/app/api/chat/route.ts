@@ -44,7 +44,7 @@ const Body = z.object({
 });
 
 const HOURLY_LIMIT = Number(process.env.CHAT_HOURLY_LIMIT) > 0 ? Number(process.env.CHAT_HOURLY_LIMIT) : 60;
-const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
+const fail = (status: number, error: string, detail?: string) => NextResponse.json({ error, ...(detail ? { detail } : {}) }, { status });
 
 /** Wizard of Oz mode: the browser polls here until the study team member has answered. */
 export async function GET(req: Request) {
@@ -101,6 +101,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ answer, model: aiModel() });
   } catch (e) {
     const kind = e instanceof ChatError ? e.kind : "upstream";
-    return fail(kind === "rate_limited" ? 429 : kind === "not_configured" ? 503 : 502, kind);
+    return fail(kind === "rate_limited" ? 429 : kind === "not_configured" ? 503 : 502, kind, e instanceof ChatError ? e.detail : undefined);
   }
 }
