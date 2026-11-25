@@ -6,7 +6,7 @@ export type ChatStrings = {
   title: string; intro: string; examples: string[]; placeholder: string; label: string; send: string; sending: string;
   close: string; clear: string; you: string; assistant: string; fromRecipe: string; suggestion: string; notSure: string;
   wrong: string; wrongLabel: string; wrongSend: string; cancel: string; edit: string; retry: string; error: string;
-  notConfigured: string; limit: string; modelNote: string; correctionPrefix: string; open: string;
+  notConfigured: string; limit: string; busy: string; modelNote: string; correctionPrefix: string; open: string;
 };
 
 type Part = { label: "from_recipe" | "suggestion" | "not_sure"; text: string };
@@ -180,7 +180,7 @@ export function ChatPanel({ context, s, enabled }: { context: () => ChatContext;
                 <div key={m.id} className="msg msg-bot" role="alert">
                   <div className="part part-not_sure">
                     <span className="part-label">⚠</span>
-                    <span>{m.kind === "limit" ? s.limit : m.kind === "not_configured" ? s.notConfigured : s.error}</span>
+                    <span>{m.kind === "limit" ? s.limit : m.kind === "not_configured" ? s.notConfigured : m.kind === "rate_limited" ? s.busy : s.error}</span>
                   </div>
                   <div className="msg-tools">
                     {m.kind !== "limit" && m.kind !== "not_configured" && <button type="button" onClick={retry}><Icon name="refresh" size={14} /> {s.retry}</button>}

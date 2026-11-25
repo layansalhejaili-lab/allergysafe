@@ -7,7 +7,7 @@ export function chatStringsFor(t: Dict, model: string, mode: "ai" | "wizard" | "
     title: c.title, intro: c.intro, examples: c.examples, placeholder: c.placeholder, label: c.label, send: c.send,
     sending: c.sending, close: c.close, clear: c.clear, you: c.you, assistant: c.assistant, fromRecipe: c.fromRecipe,
     suggestion: c.suggestion, notSure: c.notSure, wrong: c.wrong, wrongLabel: c.wrongLabel, wrongSend: c.wrongSend,
-    cancel: c.cancel, edit: c.edit, retry: c.retry, error: c.error, notConfigured: c.notConfigured, limit: c.limit,
+    cancel: c.cancel, edit: c.edit, retry: c.retry, error: c.error, notConfigured: c.notConfigured, limit: c.limit, busy: c.busy,
     modelNote: mode === "wizard" ? c.prototypeNote : model.startsWith("gemini") ? c.modelGemini(friendlyModel(model)) : c.model(friendlyModel(model)), correctionPrefix: c.correctionPrefix, open: t.analysis.chatOpen,
   };
 }
