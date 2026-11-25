@@ -242,3 +242,17 @@ Pick the five most important prompts from the transcript and paste them **verbat
   - the Gemini chat;
   - the main workflow (S2 → S3/S6 → S4, S5, S7, S8).
 - **Tested live:** [TEST-RESULTS.md](TEST-RESULTS.md), Run 8. All 8 checks passed (one chat question needed Retry after a Google 429).
+
+### Prompt 12 (verbatim, first lines)
+
+> Please add a Contact & Support section to AllergySafe to satisfy the M3 contact requirement. Add a visible "Contact & Support" link in the footer of every page. Display the team email: hci.project.mindlink@gmail.com. Make the email clickable using a mailto link. Include the message: "Experiencing an issue or have feedback? Contact our team." Provide the Arabic version: "هل تواجه مشكلة أو لديك ملاحظات؟ تواصل مع فريقنا."
+
+**Agent output**
+- `src/components/SiteFooter.tsx`, `src/lib/contact.ts`:
+  - a footer on every page (app screens, public screens, 404), placed outside `<main>`;
+  - it holds the Contact & Support link, the message and the mailto email, with the email in an LTR `<bdi>` for Arabic.
+- `/contact` page (`ContactScreen.tsx`):
+  - the team-supplied English and Arabic messages, used verbatim;
+  - an email button, a privacy note and a "not for medical help" warning, all agent-written.
+- **CSS:** only the footer spacing (above the phone tab bar). The rest of the design is unchanged.
+- **Tested live:** [TEST-RESULTS.md](TEST-RESULTS.md), Run 9. All checks passed.

@@ -2,6 +2,29 @@
 
 Only checks that were actually run are listed as passed.
 
+## Run 9: Contact & Support (25 Nov 2026)
+
+**Change (commit `3ebc9cf`):**
+- A footer on every page with a “Contact & Support” link to `/contact`, the message “Experiencing an issue or have feedback? Contact our team.” (Arabic: “هل تواجه مشكلة أو لديك ملاحظات؟ تواصل مع فريقنا.”) and `mailto:hci.project.mindlink@gmail.com`.
+- A public `/contact` page with the message, an email button, a privacy note and a “not for medical help” warning.
+- The footer sits outside `<main>` (the page's contentinfo), above the phone tab bar.
+
+| Check | Result |
+|---|---|
+| `tsc`, `npm test` (57 / 57), `npm run build` (new `/contact` route), `npm run build:offline` | Pass |
+
+**Live Production, https://allergysafe-mocha.vercel.app** (test profile deleted afterwards):
+
+| # | Test | Result | Evidence |
+|---|---|---|---|
+| 1 | Footer on every page (English) | **Pass** | Present, outside `<main>`, link text “Contact & Support” → `/contact`, `mailto:hci.project.mindlink@gmail.com`, on: W1 `/`, A1 `/profile/new`, `/contact`, S2 `/analyze`, S3 analysis, S4 modified recipe, S5 error, S7 history, S8 saved, A3 account, and the 404 page |
+| 2 | Contact link (mouse) | **Pass** | Footer link → `/contact` “Contact & Support”. Email button `mailto:…`, accessible name “Email the team: hci.project.mindlink@gmail.com” |
+| 3 | Keyboard | **Pass** | Real Tab key from the last item in main → “Contact & Support” (`:focus-visible`, 3 px outline) → Tab → email link (3 px outline) → Shift+Tab, Enter → `/contact` opened |
+| 4 | Arabic `/contact`, phone 375 px | **Pass** | `lang="ar"`, `dir="rtl"`, title “التواصل والدعم”, exact Arabic message, email kept LTR, Arabic warning, no horizontal scroll |
+| 5 | Arabic S3 footer, phone 375 px | **Pass** | Footer fully visible above the fixed tab bar (email link bottom 732 px < tab bar top 747 px), aligned on the RTL start side; analysis unchanged |
+
+**Not verified:** that clicking the email opens an email app. It depends on the device's mail client, which the test browser doesn't have; the `mailto:` address was checked.
+
 ## Run 8: recipe translation removed; original language plus browser translation (25 Nov 2026)
 
 **Change (commit `b31836f`):**
