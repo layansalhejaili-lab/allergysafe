@@ -23,13 +23,9 @@ export interface Profile {
   updatedAt: string;
 }
 
-export type RecipeText = { title: string; ingredients: string[]; instructions: string[]; engine?: string };
-
 export interface StoredAnalysis {
   id: string;
   recipe: Recipe;
-  /** Machine translations of the recipe text, cached per interface language (display only). */
-  translations?: Partial<Record<"en" | "ar", RecipeText>>;
   allergiesSnapshot: string[];
   otherSnapshot: string;
   summary: { likely: number; check: number };
@@ -207,15 +203,6 @@ export function updateOverrides(analysisId: string, change: (o: Overrides) => Ov
     withActive(db, (_p, d) => {
       const a = d.analyses.find((x) => x.id === analysisId);
       if (a) a.overrides = change(a.overrides ?? {});
-    }),
-  );
-}
-
-export function setTranslation(analysisId: string, locale: "en" | "ar", text: RecipeText) {
-  update((db) =>
-    withActive(db, (_p, d) => {
-      const a = d.analyses.find((x) => x.id === analysisId);
-      if (a) a.translations = { ...(a.translations ?? {}), [locale]: text };
     }),
   );
 }

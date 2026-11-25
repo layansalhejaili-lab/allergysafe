@@ -29,7 +29,7 @@ export function HistoryScreen() {
           {items.map((it) => (
             <li key={it.id} className="card">
               <div className="stack" style={{ gap: 4 }}>
-                <h2 style={{ fontSize: "1.1rem" }}><bdi>{it.translations?.[locale]?.title ?? it.recipe.title}</bdi></h2>
+                <h2 style={{ fontSize: "1.1rem" }}><bdi>{it.recipe.title}</bdi></h2>
                 <span className="small muted"><bdi>{it.recipe.siteName}</bdi> · {formatDateTime(it.createdAt, locale)}</span>
               </div>
               <div className="row small">

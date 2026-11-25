@@ -6,16 +6,15 @@ import { useActive } from "@/lib/store";
 import { AnalysisView } from "../AnalysisView";
 import { ChatPanel } from "../ChatPanel";
 import { useI18n } from "../I18nProvider";
-import { TranslationBar, useRecipeText } from "./useRecipeText";
+import { recipeLanguage, RecipeLanguageNote } from "./RecipeLanguageNote";
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 /** S3 (English) / S6 (Arabic RTL): saved recipe analysed against the CURRENT profile. */
-export function AnalysisScreen({ id, chatMode, translationEnabled, model }: { id: string; chatMode: "ai" | "wizard" | "off"; translationEnabled: boolean; model: string }) {
+export function AnalysisScreen({ id, chatMode, model }: { id: string; chatMode: "ai" | "wizard" | "off"; model: string }) {
   const { t, locale } = useI18n();
   const { profile, data } = useActive();
   const analysis = data?.analyses.find((x) => x.id === id);
-  const tr = useRecipeText(analysis, translationEnabled);
   if (!profile || !data) return null;
   if (!analysis) return <NotSaved />;
   const result = analyzeIngredients(analysis.recipe.ingredients, profile, data.preferences, analysis.overrides);
@@ -38,8 +37,8 @@ export function AnalysisScreen({ id, chatMode, translationEnabled, model }: { id
         prefs={data.preferences}
         profileChanged={profileChanged}
         modifiedHref={`/analysis/${analysis.id}/recipe`}
-        display={tr.display}
-        translationBar={<TranslationBar status={tr.status} source={tr.source} toggle={tr.toggle} retry={tr.retry} />}
+        recipeLang={recipeLanguage(r)}
+        languageNote={<RecipeLanguageNote source={recipeLanguage(r)} />}
         chat={<ChatPanel context={context} s={chatStringsFor(t, model, chatMode)} enabled={chatMode !== "off"} />}
       />
     </div>

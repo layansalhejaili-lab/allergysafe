@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Which real AI service answers the conversational layer and translates recipe text.
+ * Which real AI service answers the conversational layer (chat only; recipe text is never machine-translated).
  * - "claude": Anthropic Claude API (ANTHROPIC_API_KEY), pay-as-you-go.
  * - "gemini": Google Gemini API (GEMINI_API_KEY), usable on Google's free tier.
  * AI_PROVIDER=claude|gemini forces one; by default Claude is used when its key exists, else Gemini.
@@ -29,7 +29,7 @@ export function aiProvider(): AiProvider | null {
   return gemini ? "gemini" : null;
 }
 
-/** A real AI service is configured (needed for AI chat and recipe translation). */
+/** A real AI service is configured (needed for the AI chat). */
 export const aiConfigured = () => aiProvider() !== null;
 
 /** Model id(s) of the active provider, shown to users. "a+b" means b answers when a is busy. */

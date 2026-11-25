@@ -4,7 +4,7 @@
  * Renders the real AllergySafe screens and runs the real Adaptive rules in the browser.
  * Differences from the live site (all disclosed on screen):
  *  - recipe links: only the recipes captured from real sites (offline/data) can be opened;
- *  - conversational chat and recipe translation: off (they need the server);
+ *  - conversational chat: off (it needs the server);
  *  - profiles: same prototype localStorage profiles, but stored for this file only.
  * Build: npm run build:offline
  */
@@ -150,8 +150,8 @@ function Screen({ pathname }: { pathname: string }) {
   else if (pathname === "/history") body = <HistoryScreen />;
   else if (pathname === "/saved") body = <SavedScreen />;
   else if (pathname === "/account") body = <AccountScreen />;
-  else if (m && m[2]) body = <ModifiedScreen id={decodeURIComponent(m[1])} translationEnabled={false} />;
-  else if (m) body = <AnalysisScreen id={decodeURIComponent(m[1])} chatMode="off" translationEnabled={false} model="claude-haiku-5-5" />;
+  else if (m && m[2]) body = <ModifiedScreen id={decodeURIComponent(m[1])} />;
+  else if (m) body = <AnalysisScreen id={decodeURIComponent(m[1])} chatMode="off" model="claude-haiku-5-5" />;
   else return <Redirect />;
   return <AppShell>{body}</AppShell>;
 }

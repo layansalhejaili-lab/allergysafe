@@ -20,9 +20,10 @@ type Props = {
   profileChanged: boolean;
   chat?: React.ReactNode;
   modifiedHref: string;
-  /** Translated text to show instead of the original (display only; rules use the original). */
-  display?: { title: string; ingredients: string[] } | null;
-  translationBar?: React.ReactNode;
+  /** Note shown when the recipe is in the other language (recipe text is never translated). */
+  languageNote?: React.ReactNode;
+  /** Language of the recipe text, so the browser's own Translate feature and screen readers handle it correctly. */
+  recipeLang?: Locale;
 };
 
 function triggerFor(ing: IngredientResult, swapId: string): string {
@@ -30,8 +31,7 @@ function triggerFor(ing: IngredientResult, swapId: string): string {
 }
 
 /** S3 (English) and S6 (Arabic RTL) allergen analysis. Same component; language comes from the locale. */
-export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, profileChanged, chat, modifiedHref, display, translationBar }: Props) {
-  const lineText = (i: number, original: string) => display?.ingredients[i] ?? original;
+export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, profileChanged, chat, modifiedHref, languageNote, recipeLang }: Props) {
   const [reportIndex, setReportIndex] = useState(0);
   const [reportAllergen, setReportAllergen] = useState<AllergenId | "">("");
   const [custom, setCustom] = useState<Record<number, string>>({});
@@ -70,7 +70,7 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
         <Link href="/analyze" className="back-link"><Icon name="arrowLeft" className="flip" /> {t.nav.back}</Link>
 
         <header className="recipe-head">
-          <h1><bdi>{display?.title ?? recipe.title}</bdi></h1>
+          <h1><bdi lang={recipeLang}>{recipe.title}</bdi></h1>
           <div className="recipe-meta">
             <span>
               {a.source}:{" "}
@@ -102,7 +102,7 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
           {profileChanged && <p className="small muted">{a.profileChanged}</p>}
         </section>
 
-        {translationBar}
+        {languageNote}
 
         {recipe.extractedWith === "page-headings" && (
           <div className="notice notice-info small"><Icon name="info" /> <span>{a.headingsNote}</span></div>
@@ -146,7 +146,7 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
             {result.ingredients.map((ing) => (
               <li key={ing.index}>
                 <div className="ing-line">
-                  <span className="txt" title={display ? ing.text : undefined}><bdi dir="auto">{lineText(ing.index, ing.text)}</bdi></span>
+                  <span className="txt"><bdi dir="auto" lang={recipeLang}>{ing.text}</bdi></span>
                   <span className="ing-flags">
                     {ing.flags.map((f) => {
                       const cls = f.level === "check" ? (ing.status === "checked" ? "tag-ok" : "tag-check") : "tag-likely";
@@ -201,7 +201,7 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
                     <label htmlFor="report-ing">{a.reportIngredient}</label>
                     <select id="report-ing" className="select input" value={reportIndex} onChange={(e) => setReportIndex(Number(e.target.value))}>
                       {result.ingredients.map((ing) => (
-                        <option key={ing.index} value={ing.index}>{lineText(ing.index, ing.text).slice(0, 70)}</option>
+                        <option key={ing.index} value={ing.index}>{ing.text.slice(0, 70)}</option>
                       ))}
                     </select>
                   </div>
@@ -226,7 +226,7 @@ export function AnalysisView({ t, locale, analysisId, recipe, result, prefs, pro
             </div>
             {flagged.map((ing) => (
               <div key={ing.index} className="swap-group">
-                <h3><bdi>{lineText(ing.index, ing.text)}</bdi></h3>
+                <h3><bdi lang={recipeLang}>{ing.text}</bdi></h3>
                 <p className="small muted">{a.likely}: {names(ing.flags.filter((f) => f.level !== "check").map((f) => f.allergen))}</p>
 
                 {ing.customPreference && (

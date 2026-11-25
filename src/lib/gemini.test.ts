@@ -147,23 +147,6 @@ describe("geminiJSON retry", () => {
   });
 });
 
-describe("translation language check (live copy-back bug)", async () => {
-  const { looksTranslated } = await import("./translate");
-  const src = { title: "Nutella Cake", ingredients: ["225 g Unsalted butter", "4 Eggs", "150 g"], instructions: ["Pre-heat the oven to 180℃."] };
-  it("rejects English copied back as an 'Arabic' translation", () => {
-    expect(looksTranslated(src, { title: "كعكة نوتيلا", ingredients: src.ingredients, instructions: src.instructions }, "ar")).toBe(false);
-  });
-  it("accepts a real Arabic translation (numbers and brand names kept)", () => {
-    expect(looksTranslated(src, { title: "كعكة نوتيلا", ingredients: ["225 غ زبدة غير مملحة", "4 بيضات", "150 g"], instructions: ["سخّن الفرن إلى 180℃."] }, "ar")).toBe(true);
-  });
-  it("checks the reverse direction and the line counts", () => {
-    const arSrc = { title: "كيك الشاي", ingredients: ["كوب دقيق", "بيضتان"], instructions: ["اخلطي المكونات."] };
-    expect(looksTranslated(arSrc, { title: "Tea cake", ingredients: ["1 cup flour", "2 eggs"], instructions: ["Mix the ingredients."] }, "en")).toBe(true);
-    expect(looksTranslated(arSrc, { title: "Tea cake", ingredients: arSrc.ingredients, instructions: arSrc.instructions }, "en")).toBe(false);
-    expect(looksTranslated(arSrc, { title: "Tea cake", ingredients: ["1 cup flour"], instructions: ["Mix."] }, "en")).toBe(false);
-  });
-});
-
 describe("geminiJSON transient errors", () => {
   beforeEach(() => vi.stubEnv("GEMINI_API_KEY", "test-key"));
   afterEach(() => {
