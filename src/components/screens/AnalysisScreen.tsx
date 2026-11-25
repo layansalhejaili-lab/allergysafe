@@ -11,11 +11,11 @@ import { TranslationBar, useRecipeText } from "./useRecipeText";
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 /** S3 (English) / S6 (Arabic RTL): saved recipe analysed against the CURRENT profile. */
-export function AnalysisScreen({ id, chatMode, aiEnabled, model }: { id: string; chatMode: "ai" | "wizard" | "off"; aiEnabled: boolean; model: string }) {
+export function AnalysisScreen({ id, chatMode, translationEnabled, model }: { id: string; chatMode: "ai" | "wizard" | "off"; translationEnabled: boolean; model: string }) {
   const { t, locale } = useI18n();
   const { profile, data } = useActive();
   const analysis = data?.analyses.find((x) => x.id === id);
-  const tr = useRecipeText(analysis, aiEnabled);
+  const tr = useRecipeText(analysis, translationEnabled);
   if (!profile || !data) return null;
   if (!analysis) return <NotSaved />;
   const result = analyzeIngredients(analysis.recipe.ingredients, profile, data.preferences, analysis.overrides);

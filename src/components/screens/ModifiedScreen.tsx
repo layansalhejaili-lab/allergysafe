@@ -8,11 +8,11 @@ import { NotSaved } from "./AnalysisScreen";
 import { TranslationBar, useRecipeText } from "./useRecipeText";
 
 /** S4 — uses exactly the same analysis as S3, so swaps stay consistent between screens. */
-export function ModifiedScreen({ id, aiEnabled }: { id: string; aiEnabled: boolean }) {
+export function ModifiedScreen({ id, translationEnabled }: { id: string; translationEnabled: boolean }) {
   const { t, locale } = useI18n();
   const { profile, data } = useActive();
   const analysis = data?.analyses.find((x) => x.id === id);
-  const tr = useRecipeText(analysis, aiEnabled);
+  const tr = useRecipeText(analysis, translationEnabled);
   if (!profile || !data) return null;
   if (!analysis) return <NotSaved />;
   const result = analyzeIngredients(analysis.recipe.ingredients, profile, data.preferences, analysis.overrides);

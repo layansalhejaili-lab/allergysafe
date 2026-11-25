@@ -150,8 +150,8 @@ function Screen({ pathname }: { pathname: string }) {
   else if (pathname === "/history") body = <HistoryScreen />;
   else if (pathname === "/saved") body = <SavedScreen />;
   else if (pathname === "/account") body = <AccountScreen />;
-  else if (m && m[2]) body = <ModifiedScreen id={decodeURIComponent(m[1])} aiEnabled={false} />;
-  else if (m) body = <AnalysisScreen id={decodeURIComponent(m[1])} chatMode="off" aiEnabled={false} model="claude-haiku-5-5" />;
+  else if (m && m[2]) body = <ModifiedScreen id={decodeURIComponent(m[1])} translationEnabled={false} />;
+  else if (m) body = <AnalysisScreen id={decodeURIComponent(m[1])} chatMode="off" translationEnabled={false} model="claude-haiku-5-5" />;
   else return <Redirect />;
   return <AppShell>{body}</AppShell>;
 }

@@ -23,7 +23,7 @@ export interface Profile {
   updatedAt: string;
 }
 
-export type RecipeText = { title: string; ingredients: string[]; instructions: string[] };
+export type RecipeText = { title: string; ingredients: string[]; instructions: string[]; engine?: string };
 
 export interface StoredAnalysis {
   id: string;

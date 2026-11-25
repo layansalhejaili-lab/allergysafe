@@ -20,13 +20,18 @@ type Status = "same" | "loading" | "translated" | "original" | "failed" | "unava
  * the profile's history) so the whole page reads in one language. Allergen rules always run on the
  * original text; this only changes what is displayed, and the user can switch back to the original.
  */
-export function useRecipeText(analysis: StoredAnalysis | undefined, aiEnabled: boolean) {
+/** Must match TRANSLATION_ENGINE in src/lib/translate.ts; older cached translations (Gemini) are ignored. */
+const ENGINE = "deepl-1";
+
+export function useRecipeText(analysis: StoredAnalysis | undefined, translationEnabled: boolean) {
+  const aiEnabled = translationEnabled;
   const { locale } = useI18n();
   const [showOriginal, setShowOriginal] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
   const source = analysis ? recipeLanguage(analysis.recipe) : locale;
   const needed = !!analysis && source !== locale;
-  const cached = analysis?.translations?.[locale];
+  const stored = analysis?.translations?.[locale];
+  const cached = stored?.engine === ENGINE ? stored : undefined;
 
   async function run() {
     if (!analysis) return;
@@ -69,7 +74,7 @@ export function TranslationBar({ status, source, toggle, retry }: Pick<ReturnTyp
   const lang = source === "ar" ? tr.langAr : tr.langEn;
   return (
     <div className={`notice ${status === "failed" ? "notice-warn" : "notice-info"} small`} role="status">
-      <Icon name={status === "loading" ? "refresh" : "info"} />
+      <Icon name={status === "loading" ? "refresh" : status === "failed" ? "alert" : "info"} label={status === "failed" ? "⚠" : undefined} />
       <div className="stack" style={{ gap: 6 }}>
         <span>
           {tr.original(lang)}{" "}
@@ -84,7 +89,7 @@ export function TranslationBar({ status, source, toggle, retry }: Pick<ReturnTyp
               {status === "translated" ? tr.showOriginal : tr.showTranslation}
             </button>
           )}
-          {status === "failed" && <button type="button" className="btn btn-quiet btn-sm" onClick={retry}>{tr.retry}</button>}
+          {status === "failed" && <button type="button" className="btn btn-secondary btn-sm" onClick={retry}><Icon name="refresh" size={16} /> {tr.retry}</button>}
         </div>
       </div>
     </div>
