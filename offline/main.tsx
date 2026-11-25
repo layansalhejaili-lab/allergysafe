@@ -23,6 +23,7 @@ import { ModifiedScreen } from "@/components/screens/ModifiedScreen";
 import { HistoryScreen } from "@/components/screens/HistoryScreen";
 import { SavedScreen } from "@/components/screens/SavedScreen";
 import { AccountScreen } from "@/components/screens/AccountScreen";
+import { ContactScreen } from "@/components/screens/ContactScreen";
 import { useAnalyzeUrl } from "@/components/screens/useAnalyzeUrl";
 import { applyLocale } from "./shims/I18nProvider";
 import { navigate, splitLocation, useLocation } from "./router";
@@ -138,11 +139,13 @@ const TITLES: Record<string, string> = {
   "/history": "Recipe history",
   "/saved": "Saved swaps",
   "/account": "Profile settings",
+  "/contact": "Contact & Support",
 };
 
 function Screen({ pathname }: { pathname: string }) {
   if (pathname === "/") return <PublicShell><WelcomeScreen /></PublicShell>;
   if (pathname === "/profile/new") return <PublicShell><CreateProfileScreen /></PublicShell>;
+  if (pathname === "/contact") return <PublicShell><ContactScreen /></PublicShell>;
   const m = /^\/analysis\/([^/]+)(\/recipe)?$/.exec(pathname);
   let body: React.ReactNode = null;
   if (pathname === "/analyze") body = <><AnalyzeScreen /><SamplePicker /></>;

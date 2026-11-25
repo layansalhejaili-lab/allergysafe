@@ -13,6 +13,16 @@ const en = {
     unverifiedWarning:
       "Suitability not verified. Check the full product label, cross-contact warnings and manufacturer information.",
   },
+  contact: {
+    link: "Contact & Support",
+    title: "Contact & Support",
+    message: "Experiencing an issue or have feedback? Contact our team.",
+    emailLabel: "Email the team",
+    footerLabel: "Contact and support",
+    privacy: "Please don't send passwords or sensitive personal or medical details by email.",
+    notMedical: "This email is for questions and feedback about the AllergySafe prototype, not for medical help. If you are having an allergic reaction, contact emergency services.",
+    back: "Back",
+  },
   nav: {
     account: "Profile",
     accountFor: (name: string) => `Profile settings for ${name}`,
@@ -272,6 +282,16 @@ const ar: Dict = {
     disclaimer:
       "يشير AllergySafe إلى مسبّبات الحساسية المحتملة ويقترح بدائل غير مُتحقَّق منها. لا يمكنه تأكيد أن أي طعام أو منتج آمن. اقرأ الملصق كاملًا دائمًا واستشر مختصًّا في القرارات الطبية.",
     unverifiedWarning: "لم يُتحقَّق من الملاءمة. راجع ملصق المنتج كاملًا وتحذيرات التلامس المتبادل ومعلومات الشركة المصنّعة.",
+  },
+  contact: {
+    link: "التواصل والدعم",
+    title: "التواصل والدعم",
+    message: "هل تواجه مشكلة أو لديك ملاحظات؟ تواصل مع فريقنا.",
+    emailLabel: "راسل الفريق",
+    footerLabel: "التواصل والدعم",
+    privacy: "يُرجى عدم إرسال كلمات مرور أو بيانات شخصية أو طبية حساسة عبر البريد.",
+    notMedical: "هذا البريد مخصّص للأسئلة والملاحظات حول النموذج الأولي AllergySafe، وليس للمساعدة الطبية. إن كنت تعاني ردّ فعل تحسّسيًا فاتصل بالطوارئ.",
+    back: "رجوع",
   },
   nav: {
     account: "الملف",

@@ -9,6 +9,7 @@ import { Icon } from "./Icon";
 import { LangToggle } from "./LangToggle";
 import { NavLinks, ProfileLink, type NavItem } from "./NavLinks";
 import { ThemeSwitch } from "./DisplayControls";
+import { SiteFooter } from "./SiteFooter";
 
 export function Brand({ t, href = "/analyze" }: { t: Dict; href?: string }) {
   return (
@@ -64,9 +65,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ThemeSwitch label={t.nav.themeDark} compact />
           </div>
         </aside>
-        <main id="main" className="main" tabIndex={-1}>
-          {ready && profile ? children : <div className="container" aria-busy="true"><span className="spinner" aria-hidden="true" /></div>}
-        </main>
+        <div className="main-col">
+          <main id="main" className="main" tabIndex={-1}>
+            {ready && profile ? children : <div className="container" aria-busy="true"><span className="spinner" aria-hidden="true" /></div>}
+          </main>
+          <SiteFooter />
+        </div>
       </div>
       <nav className="tabbar" aria-label={t.nav.main}>
         <NavLinks items={items} variant="tab" />
@@ -91,6 +95,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main id="main" className="public-main" tabIndex={-1}>{children}</main>
+      <SiteFooter />
     </div>
   );
 }

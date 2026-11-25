@@ -6,6 +6,7 @@ const PATHS: Record<string, string> = {
   help: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-2.5-13a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14m0 3v.01",
   info: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-11v6m0-9v.01",
   chat: "M4 5h16v11H9l-5 4V5Z",
+  mail: "M3 6h18v12H3V6Zm0 0 9 7 9-7",
   history: "M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2",
   bookmark: "M6 3h12v18l-6-4-6 4V3Z",
   search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-5-5",
