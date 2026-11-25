@@ -20,13 +20,25 @@ const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "R
 
 type GeminiOpts<T> = { system: string; turns: GeminiTurn[]; schema: ZodType<T>; maxOutputTokens: number; timeoutMs?: number; retries?: number };
 
-/** Calls Gemini. A malformed reply is retried `retries` more times (default 0); other errors are not retried. */
+/** A temporary Google-side failure (HTTP 5xx, e.g. "model overloaded"), worth one more try. */
+class TransientError extends ChatError {
+  constructor() {
+    super("upstream");
+  }
+}
+
+/**
+ * Calls Gemini. A malformed reply or a temporary 5xx error is retried `retries` more times
+ * (default 0). Rate limits (429) and other errors are not retried.
+ */
 export async function geminiJSON<T>(opts: GeminiOpts<T>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await geminiOnce(opts);
     } catch (e) {
-      if (!(e instanceof ChatError && e.kind === "bad_output") || attempt >= (opts.retries ?? 0)) throw e;
+      const retryable = e instanceof TransientError || (e instanceof ChatError && e.kind === "bad_output");
+      if (!retryable || attempt >= (opts.retries ?? 0)) throw e;
+      if (e instanceof TransientError) await new Promise((r) => setTimeout(r, 800));
     }
   }
 }
@@ -54,7 +66,7 @@ async function geminiOnce<T>(opts: GeminiOpts<T>): Promise<T> {
   if (res.status === 429) throw new ChatError("rate_limited");
   if (!res.ok) {
     console.error("Gemini API error", res.status);
-    throw new ChatError("upstream");
+    throw res.status >= 500 ? new TransientError() : new ChatError("upstream");
   }
   return parseGeminiResponse(await res.json().catch(() => null), opts.schema);
 }

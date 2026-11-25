@@ -163,3 +163,26 @@ describe("translation language check (live copy-back bug)", async () => {
     expect(looksTranslated(arSrc, { title: "Tea cake", ingredients: ["1 cup flour"], instructions: ["Mix."] }, "en")).toBe(false);
   });
 });
+
+describe("geminiJSON transient errors", () => {
+  beforeEach(() => vi.stubEnv("GEMINI_API_KEY", "test-key"));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  it("retries a 503 once, but not a 400", async () => {
+    const statuses = [503, 200];
+    const ok = reply('{"parts":[{"label":"from_recipe","text":"ok"}]}');
+    const fetchMock = vi.fn(async () => {
+      const st = statuses.shift()!;
+      return new Response(JSON.stringify(st === 200 ? ok : {}), { status: st });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await geminiJSON({ system: "", turns: [{ role: "user", text: "q" }], schema: Schema, maxOutputTokens: 10, retries: 1 })).parts[0].text).toBe("ok");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const bad = vi.fn(async () => new Response("{}", { status: 400 }));
+    vi.stubGlobal("fetch", bad);
+    await expect(geminiJSON({ system: "", turns: [{ role: "user", text: "q" }], schema: Schema, maxOutputTokens: 10, retries: 1 })).rejects.toMatchObject({ kind: "upstream" });
+    expect(bad).toHaveBeenCalledTimes(1);
+  });
+});
