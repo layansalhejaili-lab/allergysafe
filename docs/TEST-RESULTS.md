@@ -2,6 +2,35 @@
 
 Only checks that were actually run are listed as passed.
 
+## Run 8: recipe translation removed; original language plus browser translation (25 Nov 2026)
+
+**Change (commit `b31836f`):**
+- DeepL and `/api/translate` are removed.
+- Recipe text is shown exactly as published, marked with `lang="en"`/`lang="ar"`. When its language differs from the interface, a note suggests the browser's Translate option.
+- The interface stays bilingual through the built-in dictionaries.
+- Gemini is used for the chat only, and the Adaptive rules are unchanged.
+
+| Check | Result |
+|---|---|
+| `npm test` (translation tests removed with the code) | **57 / 57 pass** |
+| `tsc`, `npm run build` (no `/api/translate` route), `npm run build:offline` | Pass |
+| Live `POST /api/translate` | 404 (removed) |
+
+**Live Production, https://allergysafe-mocha.vercel.app, phone size 375 × 812** (test profile Hazelnut + Dairy, deleted afterwards):
+
+| # | Test | Result | Evidence |
+|---|---|---|---|
+| 1 | Adaptive: English recipe, English interface | **Pass** | Taming Twins Nutella cake: 4 likely. “Save as my preferred swap” → ★. No language note (languages match) |
+| 2 | **S6 Arabic RTL with no external translation service** | **Pass** | `lang="ar"`, `dir="rtl"`, 0 English interface labels, profile button on the right, Arabic-Indic date and counts (٤ likely), no horizontal scroll. Recipe kept in English (`lang="en"`) with the Arabic note suggesting the browser's Translate option |
+| 3 | Arabic recipe, Arabic interface | **Pass** | Al-Ain tea cake: زبدة غير مملحة and حليب flagged Dairy (2 likely). No language note. Lines marked `lang="ar"` |
+| 4 | S4 modified recipe in Arabic | **Pass** | RTL, 7 originals crossed out, unverified dairy-free swaps, “غير مُتحقَّق منه” tag |
+| 5 | Chat (Gemini): Arabic question | **Pass after Retry** | First: Google 429; the chat showed the Arabic “busy, wait about a minute, then Retry” message. After Retry: Arabic answer in 2.6 s citing ingredient 1 (butter), ingredient 7 (milk) and step 10 (buttercream), all correct, plus an unverified suggestion |
+| 6 | Arabic recipe, English interface | **Pass** | `dir="ltr"`, English note “This recipe is shown in its original language (Arabic)…”, recipe kept in Arabic (`lang="ar"`), same 2 likely |
+| 7 | Chat (Gemini): English uncertain question | **Pass** | “Does this recipe say which brand of butter to use?” → From the recipe: no brand for ingredient 1; Not sure: not in the recipe. 1.5 s |
+| 8 | Error and recovery path | **Pass** | “See what happens with a broken link” → S5 “This doesn't look like a web address”, editable URL, Try again, Back to recipe input |
+
+**Not verified:** using a real browser's built-in Translate feature on the page (Chrome or Safari menu). That is outside the app and depends on the participant's browser.
+
 ## Run 7: translation separated from Gemini, DeepL (25 Nov 2026)
 
 **Change:**

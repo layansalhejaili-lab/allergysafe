@@ -223,3 +223,22 @@ Pick the five most important prompts from the transcript and paste them **verbat
   - a Gemini timeout now falls back to the second model;
   - a Google 429 shows "busy, wait a minute, Retry".
 - **Tested:** [TEST-RESULTS.md](TEST-RESULTS.md), Run 7. Chat and Arabic RTL passed live. Translation awaits the team's DeepL key.
+
+### Prompt 11 (verbatim, first lines)
+
+> I want to simplify the translation feature in AllergySafe. Please remove the DeepL dependency. I don't want to create another API account or key just for translation. Keep all interface elements fully bilingual in English and Arabic, with correct RTL and LTR layouts. Display recipe ingredients and instructions in their original language. Users may use their browser's built-in translation feature if they want to translate the recipe.
+
+**Team decision (manual, 25 Nov 2026):** no recipe translation service. This supersedes Prompt 10's DeepL work, which was never connected (no key was created).
+
+**Agent output**
+- Deleted `src/lib/deepl.ts`, `src/lib/translate.ts`, `/api/translate` and their tests. Removed `DEEPL_API_KEY` from the env files and the cached-translation field from local storage.
+- `src/components/screens/RecipeLanguageNote.tsx`:
+  - detects the recipe's language;
+  - when it differs from the interface, shows a bilingual note: "shown in its original language, exactly as published… use your browser's Translate option… allergens are checked on this original text".
+- Recipe title, ingredients and steps carry `lang="en"`/`lang="ar"` on S3 and S4, so the browser's Translate feature and screen readers treat them correctly.
+- Unchanged:
+  - the interface dictionaries (English and Arabic);
+  - the Adaptive rules;
+  - the Gemini chat;
+  - the main workflow (S2 → S3/S6 → S4, S5, S7, S8).
+- **Tested live:** [TEST-RESULTS.md](TEST-RESULTS.md), Run 8. All 8 checks passed (one chat question needed Retry after a Google 429).

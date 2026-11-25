@@ -76,11 +76,11 @@ This is **not** real or secure authentication and must not be described as such 
   - **Disclosed Wizard of Oz**: when only `WIZARD_PIN` is set (or `CHAT_MODE=wizard`). A study team member answers from `/wizard` in the same labelled format, and the chat shows "Prototype assistant". This must be declared in M3 Part 2; see SETUP.md.
   - **Off**: neither is set; the chat says it isn't connected. It never shows canned replies.
 
-## Arabic recipes and translation
+## Arabic recipes and language
 
 - **Arabic allergen detection:** each rule also has Arabic words. Matching ignores diacritics and hamza/ة/ى spelling variants, and accepts attached و/ف/ب/ل/ك and ال (e.g. "والزبدة", "بالبيض") but not longer words (so "بيضاء" ≠ "بيض"). Exceptions include "جوز الهند" (coconut), "جوزة الطيب" (nutmeg) and "حليب جوز الهند" (coconut milk).
 - **Arabic recipe sites:** many don't publish standard recipe data. If a page has an "المكونات"/"Ingredients" heading with a list **and** a "طريقة التحضير"/"Method" heading with a list, AllergySafe reads those. S3 then shows a note to compare with the original. Tested on Mawdoo3, Edarabia, Al-Ain and Puck Arabia; some sites (Atyab Tabkha, Cookpad) block automated readers.
-- **Translation (separate from the chat):** the whole interface switches language using built-in dictionaries (no API). When the recipe's own text is in the other language, it is translated with **DeepL API Free** (`src/lib/deepl.ts`, `src/lib/translate.ts`). Every number and fraction is protected so quantities come back exactly as published, and they are checked afterwards. The translation is all-or-nothing: if any line is untranslated or any number changed, the original is shown with a warning and Try again. It is cached per recipe, labelled, with Show original. Allergen rules always run on the original text.
+- **Language:** the whole interface (buttons, headings, warnings, navigation, errors, chat labels) is built in English and Arabic, with no API needed. Arabic uses `lang="ar"`, `dir="rtl"`, a mirrored layout and Arabic-Indic digits. **Recipe text (title, ingredients, steps) is always shown in its original language, exactly as published,** and is marked with its language (`lang`) so the browser's own Translate feature and screen readers handle it correctly. When the recipe's language differs from the interface, a note suggests using the browser's Translate option. Allergen rules always run on this original text. (Team decision, 25 Nov 2026: no translation service.)
 
 ## Running it
 
@@ -109,7 +109,7 @@ Stop `npm run dev` before running `npm run build`, because they share the `.next
 
 `npm run build:offline` creates **`offline/AllergySafe-offline-demo.html`**, a single file you can double-click and present without a server or internet. It contains the real screens and the real Adaptive rules. The differences are disclosed on screen:
 - It can analyze only three recipes captured from real sites on 22 Nov 2026 (two English, one Arabic). Other links go to S5 with an honest message, and the broken-link demo still works.
-- The chat and recipe translation are off, because they need the server.
+- The chat is off, because it needs the server.
 - Profiles are saved in that browser for this file only.
 
 Use the live site (or `npm run dev`) to demo real link extraction, the chat or Wizard of Oz.
@@ -118,7 +118,7 @@ Use the live site (or `npm run dev`) to demo real link extraction, the chat or W
 
 The prototype has no database. The server does only two things that a browser can't do safely:
 1. **`/api/extract`**: fetches the recipe page and parses it (see below).
-2. **`/api/chat`**: calls the Claude or Gemini API, and **`/api/translate`** calls DeepL. Keys never reach the browser.
+2. **`/api/chat`**: calls the Claude or Gemini API (chat only). The key never reaches the browser.
 
 Both endpoints:
 - refuse requests from other websites (same-origin check);
@@ -163,7 +163,6 @@ AllergySafe never substitutes a sample recipe and never bypasses blocks.
 
 - Profiles and history exist only in one browser. They don't sync between devices and are lost if browser data is cleared.
 - Chat conversations aren't saved; they reset when you leave the page.
-- The chat needs an `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` (AI), or a `WIZARD_PIN` (Wizard of Oz); recipe translation needs a `DEEPL_API_KEY`.
+- The chat needs an `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` (AI), or a `WIZARD_PIN` (Wizard of Oz).
 - The Wizard of Oz queue works on a single running server (the study laptop), not reliably on Vercel.
-- Gemini's free tier is sometimes overloaded (HTTP 503). The chat retries once and falls back to a second free model; if that also fails, the user sees “couldn't answer” with Retry (TEST-RESULTS Run 6). Recipe translation no longer uses Gemini.
-- DeepL Free has a monthly character quota. When it's used up, translation shows the original recipe with a warning.
+- Gemini's free tier is sometimes overloaded (HTTP 503). The chat retries once and falls back to a second free model; if that also fails, the user sees “couldn't answer” with Retry (TEST-RESULTS Run 6).
