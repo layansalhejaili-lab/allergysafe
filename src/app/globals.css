@@ -367,5 +367,8 @@ html[dir="rtl"] .msg-bot { border-radius: 14px 14px 4px 14px; }
   .topbar .brand > span:not(.brand-mark) { display: none; }
   .topbar { padding-inline: 12px; flex-wrap: wrap; row-gap: 6px; }
   .topbar .top-actions { margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .public-top { flex-wrap: wrap; row-gap: 6px; padding-inline: 12px; }
+  .public-top .top-actions { margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; }
   .lang-btn { padding: 0 10px; }
 }
+.contact-mail-btn { max-width: 100%; flex-wrap: wrap; } .contact-mail-btn bdi { min-width: 0; overflow-wrap: anywhere; }
