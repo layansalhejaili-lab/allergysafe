@@ -2,6 +2,45 @@
 
 Only checks that were actually run are listed as passed.
 
+## Run 10: usability study fixes F2–F4 (27 Nov 2026)
+
+**Changes (commits `8277534`, `7acf09e`, `12fbf0e`), requested by the team after its usability study:**
+- **F2, Arabic account creation (S1):** the Arabic Welcome button “إنشاء ملف” is now “إنشاء حساب”; the form's submit button is “إنشاء الحساب”. Profiles are still local prototype profiles, not real authentication (the screen's disclosure text is unchanged).
+- **F3, unsupported recipe links (S3/S4 input and S5 error):**
+  - The recipe input screen has a “Which links work?” section (✓ single recipe page with a written ingredient list; ✗ social media posts, home pages, search results, lists, PDFs, images), in English and Arabic.
+  - TikTok, Instagram, YouTube, Facebook, X, Snapchat, Threads and Pinterest links stop before any download (new error code `social_media`, `src/lib/recipe/social.ts`).
+  - S5 then shows a platform-specific title and explanation (“TikTok links can't be analyzed”) and three next steps. The offline demo uses the same check.
+- **F4, text size:** A−/A+ added to the main interface: phone/tablet top bar, desktop sidebar and the public header (Welcome, Create account, Contact). All copies follow one shared setting (also the ones on S4 and Profile settings).
+  - The phone header wraps at large text.
+  - The labels stay “A−/A+” (left-to-right) in Arabic.
+
+| Check | Result |
+|---|---|
+| `tsc`, `npm run build`, `npm run build:offline` | Pass |
+| `npm test` | **65 / 65 pass** (6 new in `src/lib/recipe/url.test.ts`: TikTok full/short/mobile links, 7 other platforms, look-alike sites not blocked, EN/AR message for every platform, broken link still `invalid_url`, F2 labels) |
+
+**Live Production, https://allergysafe-mocha.vercel.app** (pseudonymous test profile “U-test”; headless Chrome and the built-in browser):
+
+| # | Test | Result | Evidence |
+|---|---|---|---|
+| 1 | F2 Arabic Welcome button | **Pass** | Button text “إنشاء حساب”; form button “إنشاء الحساب” creates the local profile and opens S2 |
+| 2 | F3 TikTok link (`https://www.tiktok.com/@homecook/video/…`) | **Pass** | `POST /api/extract` → `{"ok":false,"code":"social_media","detail":"tiktok"}`; S5 shows “TikTok links can't be analyzed”, the explanation and 3 steps; link kept in the field for Try again; no sample recipe shown |
+| 3 | F3 other platforms (local, same code) | **Pass** | `vm.tiktok.com` → tiktok, `instagram.com/reel` → instagram; malformed link still “doesn't look like a web address” |
+| 4 | F3 Arabic S5 (phone, local) | **Pass** | “لا يمكن تحليل روابط تيك توك”, Arabic steps with Arabic-Indic numbering, RTL |
+| 5 | F3 guidance on S2 | **Pass** | “Which links work?” with ✓/✗ icons and text, EN and AR, 375/768/1440 px |
+| 6 | F4 controls visible on main screens | **Pass** | Phone 375/390 px and tablet 768 px: top bar; desktop 1440 px: sidebar with percentage; Welcome/Create/Contact: public header |
+| 7 | F4 keyboard | **Pass** | Real Tab key on Welcome reaches “Increase text size” (`:focus-visible`, 3 px outline); Enter and Space each raise the size (→125%, announced “Text size: 125%”); Shift+Tab, Enter lowers it |
+| 8 | F4 shared setting | **Pass** | Header A+ on Profile settings updates the Profile settings control too (all show 112%); limits disable A− at 90% and A+ at 160% |
+| 9 | F4 no sideways scrolling, phone 375 px | **Pass** (after fix) | Every size 90–160% × EN/AR × Welcome, Create, Contact, S2, S5, History, Saved, Profile settings: `scrollWidth` = 375. **First found failing:** at 125–160% the public header (13 px) and the contact email button overflowed; fixed in `12fbf0e` and re-measured live |
+| 10 | F4 Arabic | **Pass** | Controls labelled “تصغير النص” / “تكبير النص”; after `7acf09e` the visible labels read “A−/A+” instead of the mirrored “−A/+A” seen in the first capture |
+
+**Report figures** (live site, 27 Nov 2026), in `docs/m3-figures/`:
+- Figure 12: `figure-12-arabic-create-account-button.png`
+- Figure 13: `figure-13-tiktok-link-error.png`
+- Figure 14: `figure-14-text-size-controls-desktop.png`; extra phone views `figure-14b-…phone.png` and `figure-14c-…phone-arabic.png`
+
+**Not verified:** S3/S4 analysis screens at 160% on a phone (no recipe was analyzed in this run; their layout code didn't change); screen-reader speech (only the live-region text was checked); real Instagram/YouTube links on the live site (only TikTok was sent live; the rest are unit-tested).
+
 ## Run 9: Contact & Support (25 Nov 2026)
 
 **Change (commit `3ebc9cf`):**

@@ -256,3 +256,28 @@ Pick the five most important prompts from the transcript and paste them **verbat
   - an email button, a privacy note and a "not for medical help" warning, all agent-written.
 - **CSS:** only the footer spacing (above the phone tab bar). The rest of the design is unchanged.
 - **Tested live:** [TEST-RESULTS.md](TEST-RESULTS.md), Run 9. All checks passed.
+
+### Prompt 13 (verbatim, first lines)
+
+> We completed our usability study and identified three usability problems. Please implement the following changes: F2 – Arabic account creation (S1): Change the Arabic button label from "إنشاء ملف" to "إنشاء حساب" to make its purpose clearer. F3 – Unsupported recipe links (S3/S4): Add clear instructions about supported recipe website links and display a specific, helpful error message for unsupported TikTok and other social media links. F4 – Text size accessibility: Add accessible A+ and A− controls to the main interface so users can adjust text size without returning to profile settings.
+
+**Source of the findings:** the team's own usability study. The agent didn't see the study data and invented no participant details.
+
+**Agent output**
+- **F2:**
+  - `dict.ts`: Arabic Welcome button “إنشاء حساب”.
+  - Agent choice: the form button was also changed, to “إنشاء الحساب”, for consistency.
+- **F3:**
+  - `src/lib/recipe/social.ts`: a list of social media hosts, checked in `normalizeUrl` before any download, so no request is made to those sites. The new error code is `social_media`, with the platform as detail.
+  - The S5 screen gets a platform-specific title, explanation and three “to check this recipe” steps.
+  - The S2 screen gets a “Which links work?” section.
+  - All the wording (EN/AR) is agent-written from the team's brief.
+- **F4:**
+  - `TextSizeControls` gains a compact mode with a screen-reader-only percentage. All copies follow the shared `data-fs` value.
+  - Placement: phone/tablet top bar, desktop sidebar and public header.
+- **Fixes found while testing:**
+  - Mirrored “−A/+A” labels in Arabic.
+  - The phone page scrolled sideways at 125–160% (public header, contact email button).
+- **Unchanged:** the recipe workflow, the Adaptive rules, the Gemini chat and the visual design (except the A−/A+ buttons and the link guidance).
+- **Tested:** [TEST-RESULTS.md](TEST-RESULTS.md), Run 10. Figures 12–14 are in `docs/m3-figures/`.
+
