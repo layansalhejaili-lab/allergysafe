@@ -17,6 +17,7 @@ export interface Recipe {
 
 export type ExtractErrorCode =
   | "invalid_url"
+  | "social_media"
   | "private_address"
   | "not_found"
   | "blocked"

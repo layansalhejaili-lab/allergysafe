@@ -39,24 +39,37 @@ export function ThemeSwitch({ label, compact = false }: { label: string; compact
   );
 }
 
-/** A− / A+ controls. Scales the whole interface (rem-based) between 90% and 160%. */
-export function TextSizeControls({ smaller, larger, label }: { smaller: string; larger: string; label: string }) {
+const FS_PCT = [90, 100, 112, 125, 140, 160];
+
+/**
+ * A− / A+ controls. Scales the whole interface (rem-based) between 90% and 160%.
+ * Several copies can be on screen at once (main header, sidebar, recipe toolbar, Profile settings),
+ * so each one follows the shared <html data-fs> value instead of keeping its own count.
+ * `compact` hides the visible percentage (narrow headers) but still announces it to screen readers.
+ */
+export function TextSizeControls({ smaller, larger, label, compact = false }: { smaller: string; larger: string; label: string; compact?: boolean }) {
   const [step, setStep] = useState(0);
-  useEffect(() => setStep(Number(document.documentElement.dataset.fs ?? "0") || 0), []);
+  useEffect(() => {
+    const read = () => setStep(Number(document.documentElement.dataset.fs ?? "0") || 0);
+    read();
+    const obs = new MutationObserver(read);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-fs"] });
+    return () => obs.disconnect();
+  }, []);
   const apply = (next: number) => {
     const v = Math.max(-1, Math.min(4, next));
     setStep(v);
     document.documentElement.dataset.fs = String(v);
     setCookie("fs", String(v));
   };
-  const pct = [90, 100, 112, 125, 140, 160][step + 1];
+  const pct = FS_PCT[step + 1];
   return (
-    <div className="group" role="group" aria-label={label}>
+    <div className={compact ? "group fs-group fs-compact" : "group fs-group"} role="group" aria-label={label}>
       <button type="button" className="icon-btn" onClick={() => apply(step - 1)} disabled={step <= -1} aria-label={smaller} title={smaller}>
         <span aria-hidden="true" style={{ fontWeight: 700 }}>A−</span>
       </button>
-      <span className="small muted ltr" aria-live="polite" style={{ minWidth: "3.5em", textAlign: "center" }}>
-        {pct}%
+      <span className={compact ? "sr-only" : "small muted ltr"} aria-live="polite" style={compact ? undefined : { minWidth: "3.5em", textAlign: "center" }}>
+        {compact ? `${label}: ${pct}%` : `${pct}%`}
       </span>
       <button type="button" className="icon-btn" onClick={() => apply(step + 1)} disabled={step >= 4} aria-label={larger} title={larger}>
         <span aria-hidden="true" style={{ fontWeight: 700, fontSize: "1.15em" }}>A+</span>

@@ -16,6 +16,8 @@ export function ErrorScreen() {
   const { analyze, pending } = useAnalyzeUrl();
   const [title, body] = e.reasons[reason] ?? e.reasons.network;
   const redirectHost = detail?.startsWith("redirect_home:") ? detail.slice("redirect_home:".length) : null;
+  // F3: social media links get a platform-specific title, explanation and next steps.
+  const platform = reason === "social_media" && detail ? e.social.platforms[detail] : undefined;
 
   return (
     <div className="container">
@@ -25,11 +27,19 @@ export function ErrorScreen() {
           <Icon name="alert" size={24} label="⚠" />
           <div className="stack" style={{ gap: 6 }}>
             <h1 id="err-h" style={{ fontSize: "1.3rem" }}>{e.title}</h1>
-            <strong>{title}</strong>
-            <span>{body}</span>
+            <strong>{platform ? e.social.title(platform) : title}</strong>
+            <span>{platform ? e.social.body(platform) : body}</span>
             {redirectHost && <span>{e.redirectHome(redirectHost)}</span>}
           </div>
         </div>
+        {reason === "social_media" && (
+          <section className="stack" style={{ gap: 6 }} aria-labelledby="err-steps-h">
+            <h2 id="err-steps-h" style={{ fontSize: "1rem" }}>{e.social.stepsTitle}</h2>
+            <ol className="small err-steps">
+              {e.social.steps.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+          </section>
+        )}
         <p className="small muted">{e.noFake}</p>
         <form key={url} className="stack" onSubmit={(ev) => { ev.preventDefault(); analyze(String(new FormData(ev.currentTarget).get("url") ?? "")); }}>
           <div className="field">
@@ -43,7 +53,7 @@ export function ErrorScreen() {
             <Link href="/analyze" className="btn btn-secondary">{e.back}</Link>
           </div>
         </form>
-        {detail && !redirectHost && (
+        {detail && !redirectHost && reason !== "social_media" && (
           <details className="disclosure small">
             <summary>{e.technical}</summary>
             <code dir="ltr" style={{ display: "block", marginTop: 4 }}>{reason}: {detail}</code>

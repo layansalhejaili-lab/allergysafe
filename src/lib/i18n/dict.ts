@@ -106,6 +106,9 @@ const en = {
         : "Personalised suggestions are off, so you see the default swap order. Turn them on in Profile settings.",
     supported: "Works best with recipe sites that publish standard recipe data (most large recipe blogs do). Some sites block automated readers; AllergySafe will tell you if that happens.",
     tryBroken: "See what happens with a broken link",
+    linksTitle: "Which links work?",
+    linksYes: "Works: a single recipe page on a recipe website or food blog, with a written ingredient list.",
+    linksNo: "Doesn't work: TikTok, Instagram, YouTube, Facebook, X, Pinterest and other social media posts; home pages, search results, recipe lists, PDFs and images.",
     historyCard: "Recipe history",
     historyBody: "Reopen recipes you analyzed before.",
     savedCard: "Saved swaps",
@@ -118,6 +121,7 @@ const en = {
     back: "Back to recipe input",
     noFake: "AllergySafe never shows a sample recipe in place of your link.",
     reasons: {
+      social_media: ["Social media links can't be analyzed", "Posts on TikTok, Instagram, YouTube, Facebook, X, Snapchat, Threads and Pinterest are videos, photos or captions, not recipe pages, so AllergySafe can't read a reliable ingredient list from them."],
       invalid_url: ["This doesn't look like a web address", "Check for typos. A recipe link starts with https:// and includes the site name, for example https://www.example.com/recipe."],
       private_address: ["This address isn't a public website", "AllergySafe only reads public web pages. Paste a link you can open in any browser."],
       not_found: ["The page wasn't found", "The site says this page doesn't exist (error 404). The recipe may have moved. Open the site and copy the link again."],
@@ -132,6 +136,17 @@ const en = {
     } as Record<string, [string, string]>,
     redirectHome: (host: string) => `The site sent us to its home page (${host}) instead of the recipe. Some sites redirect visitors by region.`,
     technical: "Technical detail",
+    social: {
+      title: (name: string) => `${name} links can't be analyzed`,
+      body: (name: string) => `${name} posts are videos, photos or short captions, not recipe web pages. AllergySafe needs a page with a written ingredient list, and it never guesses ingredients from a video.`,
+      stepsTitle: "To check this recipe:",
+      steps: [
+        "Look in the post's caption, the comments or the creator's profile for a link to the full recipe on a website or blog.",
+        "Open that link, copy the address of the recipe page and paste it below.",
+        "No written recipe? Search for the dish on a recipe website and paste that page's link.",
+      ],
+      platforms: { tiktok: "TikTok", instagram: "Instagram", facebook: "Facebook", youtube: "YouTube", x: "X (Twitter)", snapchat: "Snapchat", threads: "Threads", pinterest: "Pinterest" } as Record<string, string>,
+    },
   },
   analysis: {
     source: "Source",
@@ -308,7 +323,7 @@ const ar: Dict = {
   welcome: {
     title: "اطبخ الوصفات التي تجدها مع مراعاة حساسيتك الغذائية",
     body: "الصق رابط وصفة، وسيقرأ AllergySafe الوصفة الحقيقية ويشير إلى المكوّنات التي قد تحتوي على مسبّبات حساسيتك، ويقترح بدائل لتتحقق منها بنفسك.",
-    create: "إنشاء ملف",
+    create: "إنشاء حساب",
     login: "متابعة",
     continueAs: (name: string) => `المتابعة باسم ${name}`,
     choose: "اختر ملفك",
@@ -329,7 +344,7 @@ const ar: Dict = {
     other: "أخرى",
     otherLabel: "أنواع حساسية أخرى",
     otherHint: "افصل بينها بفواصل، مثل: فول سوداني، سمسم، كيوي",
-    submitCreate: "إنشاء الملف",
+    submitCreate: "إنشاء الحساب",
     cancel: "إلغاء",
     errors: {
       nameRequired: "أدخل اسمًا.",
@@ -376,6 +391,9 @@ const ar: Dict = {
         : "الاقتراحات المخصّصة متوقفة، لذا ترى الترتيب الافتراضي للبدائل. يمكنك تشغيلها من إعدادات الملف.",
     supported: "يعمل بأفضل شكل مع مواقع الوصفات التي تنشر بيانات وصفات قياسية (ومعظم المدوّنات الكبيرة تفعل ذلك). بعض المواقع تمنع القراءة الآلية، وسيخبرك AllergySafe إن حدث ذلك.",
     tryBroken: "جرّب ما يحدث مع رابط غير صالح",
+    linksTitle: "ما الروابط التي تعمل؟",
+    linksYes: "يعمل: صفحة وصفة واحدة على موقع وصفات أو مدوّنة طبخ، فيها قائمة مكوّنات مكتوبة.",
+    linksNo: "لا يعمل: منشورات تيك توك وإنستغرام ويوتيوب وفيسبوك وإكس وبنترست وغيرها من وسائل التواصل الاجتماعي، والصفحات الرئيسية ونتائج البحث وقوائم الوصفات وملفات PDF والصور.",
     historyCard: "سجل الوصفات",
     historyBody: "أعد فتح الوصفات التي حلّلتها سابقًا.",
     savedCard: "البدائل المحفوظة",
@@ -388,6 +406,7 @@ const ar: Dict = {
     back: "العودة إلى إدخال الوصفة",
     noFake: "لا يعرض AllergySafe أبدًا وصفة تجريبية بدلًا من رابطك.",
     reasons: {
+      social_media: ["لا يمكن تحليل روابط وسائل التواصل الاجتماعي", "منشورات تيك توك وإنستغرام ويوتيوب وفيسبوك وإكس وسناب شات وثريدز وبنترست مقاطع فيديو أو صور أو نصوص قصيرة، وليست صفحات وصفات، لذا لا يستطيع AllergySafe قراءة قائمة مكوّنات موثوقة منها."],
       invalid_url: ["هذا لا يبدو عنوان موقع", "تحقّق من الأخطاء الإملائية. يبدأ رابط الوصفة بـ https:// ويتضمن اسم الموقع، مثل https://www.example.com/recipe."],
       private_address: ["هذا العنوان ليس موقعًا عامًا", "يقرأ AllergySafe صفحات الويب العامة فقط. الصق رابطًا يمكن فتحه من أي متصفح."],
       not_found: ["لم نجد الصفحة", "يقول الموقع إن هذه الصفحة غير موجودة (خطأ ٤٠٤). ربما نُقلت الوصفة. افتح الموقع وانسخ الرابط من جديد."],
@@ -402,6 +421,17 @@ const ar: Dict = {
     },
     redirectHome: (host: string) => `أرسلنا الموقع إلى صفحته الرئيسية (${host}) بدلًا من الوصفة. بعض المواقع تعيد توجيه الزوار حسب المنطقة.`,
     technical: "تفاصيل تقنية",
+    social: {
+      title: (name: string) => `لا يمكن تحليل روابط ${name}`,
+      body: (name: string) => `منشورات ${name} مقاطع فيديو أو صور أو نصوص قصيرة، وليست صفحات وصفات على الويب. يحتاج AllergySafe إلى صفحة فيها قائمة مكوّنات مكتوبة، ولا يخمّن المكوّنات من مقطع فيديو أبدًا.`,
+      stepsTitle: "لفحص هذه الوصفة:",
+      steps: [
+        "ابحث في وصف المنشور أو التعليقات أو صفحة صاحب الحساب عن رابط للوصفة الكاملة على موقع أو مدوّنة.",
+        "افتح ذلك الرابط، وانسخ عنوان صفحة الوصفة، ثم الصقه في الحقل أدناه.",
+        "لا توجد وصفة مكتوبة؟ ابحث عن اسم الطبق في موقع وصفات والصق رابط تلك الصفحة.",
+      ],
+      platforms: { tiktok: "تيك توك", instagram: "إنستغرام", facebook: "فيسبوك", youtube: "يوتيوب", x: "إكس (تويتر)", snapchat: "سناب شات", threads: "ثريدز", pinterest: "بنترست" },
+    },
   },
   analysis: {
     source: "المصدر",

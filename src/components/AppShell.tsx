@@ -8,7 +8,7 @@ import { useI18n } from "./I18nProvider";
 import { Icon } from "./Icon";
 import { LangToggle } from "./LangToggle";
 import { NavLinks, ProfileLink, type NavItem } from "./NavLinks";
-import { ThemeSwitch } from "./DisplayControls";
+import { TextSizeControls, ThemeSwitch } from "./DisplayControls";
 import { SiteFooter } from "./SiteFooter";
 
 export function Brand({ t, href = "/analyze" }: { t: Dict; href?: string }) {
@@ -49,6 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <ProfileLink label={t.nav.account} title={accountTitle} />
         <Brand t={t} />
         <div className="top-actions">
+          <TextSizeControls smaller={t.modified.smaller} larger={t.modified.larger} label={t.account.textSize} compact />
           <ThemeSwitch label={t.nav.themeDark} compact />
           <LangToggle locale={locale} label={t.nav.languageLabel} text={t.nav.language} />
         </div>
@@ -61,6 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <NavLinks items={items} variant="side" />
           </nav>
           <div className="side-foot">
+            <TextSizeControls smaller={t.modified.smaller} larger={t.modified.larger} label={t.account.textSize} />
             <LangToggle locale={locale} label={t.nav.languageLabel} text={t.nav.language} />
             <ThemeSwitch label={t.nav.themeDark} compact />
           </div>
@@ -90,6 +92,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <span>{t.app.name} <small>{t.app.team}</small></span>
         </Link>
         <div className="top-actions">
+          <TextSizeControls smaller={t.modified.smaller} larger={t.modified.larger} label={t.account.textSize} compact />
           <ThemeSwitch label={t.nav.themeDark} compact />
           <LangToggle locale={locale} label={t.nav.languageLabel} text={t.nav.language} />
         </div>

@@ -1,5 +1,6 @@
 import { lookup } from "node:dns/promises";
 import net from "node:net";
+import { socialPlatform } from "./social";
 import { ExtractError } from "./types";
 
 /**
@@ -25,6 +26,8 @@ export function normalizeUrl(input: string): URL {
   } else if (!host.includes(".") || host.endsWith(".local") || host.endsWith(".internal") || host === "localhost") {
     throw new ExtractError("invalid_url", "host");
   }
+  const social = socialPlatform(host);
+  if (social) throw new ExtractError("social_media", social);
   url.hash = "";
   return url;
 }

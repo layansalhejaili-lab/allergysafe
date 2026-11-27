@@ -36,6 +36,13 @@ export function AnalyzeScreen() {
           {pending ? <><span className="spinner" aria-hidden="true" /> {a.working}</> : <><Icon name="search" /> {a.submit}</>}
         </button>
         <p className="small muted" aria-live="polite">{pending ? a.working : a.supported}</p>
+        <section className="link-help" aria-labelledby="links-h">
+          <h2 id="links-h" className="small" style={{ fontSize: "0.95rem", margin: 0 }}>{a.linksTitle}</h2>
+          <ul className="link-help-list small">
+            <li><Icon name="check" size={16} className="link-yes" /> <span>{a.linksYes}</span></li>
+            <li><Icon name="x" size={16} className="link-no" /> <span>{a.linksNo}</span></li>
+          </ul>
+        </section>
       </form>
 
       <div>

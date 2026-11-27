@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { analyzeIngredients } from "@/lib/allergens/analyze";
 import type { ExtractResult } from "@/lib/recipe/types";
 import { addAnalysis, useActive } from "@/lib/store";
+import { socialPlatform } from "@/lib/recipe/social";
 import { SAMPLES, sampleKey } from "../data/samples";
 
 type OfflineResult = ExtractResult | { ok: false; code: "offline_demo"; detail?: string };
@@ -31,6 +32,8 @@ function offlineExtract(input: string): OfflineResult {
   if (url.username || url.password) return { ok: false, code: "invalid_url", detail: "credentials" };
   if (!url.hostname.includes(".") && url.hostname !== "localhost") return { ok: false, code: "invalid_url", detail: "host" };
   if (PRIVATE.test(url.hostname)) return { ok: false, code: "private_address" };
+  const social = socialPlatform(url.hostname);
+  if (social) return { ok: false, code: "social_media", detail: social };
   const sample = SAMPLES.find((s) => sampleKey(new URL(s.recipe.sourceUrl)) === sampleKey(url));
   if (sample) return { ok: true, recipe: { ...sample.recipe } };
   return { ok: false, code: "offline_demo" };

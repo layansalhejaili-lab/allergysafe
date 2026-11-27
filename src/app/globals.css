@@ -108,6 +108,7 @@ bdi.src, .ltr { unicode-bidi: isolate; }
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit;
 }
 .icon-btn:hover { background: var(--surface-2); }
+.icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .layout { flex: 1; display: flex; }
 .sidebar { display: none; }
@@ -164,6 +165,8 @@ bdi.src, .ltr { unicode-bidi: isolate; }
   .sidebar .side-foot { margin-top: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px; }
   .sidebar .lang-btn { border-color: currentColor; color: inherit; }
   .sidebar .icon-btn { background: transparent; color: inherit; border-color: rgb(127 127 127 / 0.45); }
+  .sidebar .fs-group { flex-basis: 100%; }
+  .sidebar .fs-group .muted { color: inherit; }
   .main { padding: 32px 40px 48px; }
   .main-col > .main { padding-bottom: 32px; }
   .main-col > .site-footer { padding: 14px 40px 20px; }
@@ -306,6 +309,17 @@ html[lang="ar"] .steps-list { list-style-type: arabic-indic; }
 html[lang="ar"] .section-label { text-transform: none; letter-spacing: 0; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
 .toolbar .group { display: flex; gap: 6px; align-items: center; }
+.fs-group { display: flex; gap: 6px; align-items: center; }
+.fs-compact { gap: 4px; }
+.hint { overflow-wrap: anywhere; }
+.err-steps { margin: 0; padding-inline-start: 1.4em; display: flex; flex-direction: column; gap: 4px; }
+:lang(ar) .err-steps { list-style-type: arabic-indic; }
+.link-help { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.link-help-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.link-help-list li { display: flex; gap: 8px; align-items: flex-start; }
+.link-help-list svg { flex: none; margin-top: 2px; }
+.link-yes { color: var(--green); }
+.link-no { color: var(--red); }
 
 /* chat */
 .chat-fab { position: fixed; inset-inline-end: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--tabbar-h) + 76px + env(safe-area-inset-bottom, 0px)); z-index: 25; box-shadow: 0 6px 20px rgb(0 0 0 / 0.25); background: var(--chip-dark); color: var(--on-chip-dark); border-radius: 999px; }
@@ -351,6 +365,7 @@ html[dir="rtl"] .msg-bot { border-radius: 14px 14px 4px 14px; }
 /* Narrow phones: keep the labelled profile button, the language switch and dark mode; shorten the brand. */
 @media (max-width: 430px) {
   .topbar .brand > span:not(.brand-mark) { display: none; }
-  .topbar { padding-inline: 12px; }
+  .topbar { padding-inline: 12px; flex-wrap: wrap; row-gap: 6px; }
+  .topbar .top-actions { margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; }
   .lang-btn { padding: 0 10px; }
 }
