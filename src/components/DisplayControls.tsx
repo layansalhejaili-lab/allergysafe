@@ -66,13 +66,13 @@ export function TextSizeControls({ smaller, larger, label, compact = false }: { 
   return (
     <div className={compact ? "group fs-group fs-compact" : "group fs-group"} role="group" aria-label={label}>
       <button type="button" className="icon-btn" onClick={() => apply(step - 1)} disabled={step <= -1} aria-label={smaller} title={smaller}>
-        <span aria-hidden="true" style={{ fontWeight: 700 }}>A−</span>
+        <span aria-hidden="true" dir="ltr" style={{ fontWeight: 700 }}>A−</span>
       </button>
       <span className={compact ? "sr-only" : "small muted ltr"} aria-live="polite" style={compact ? undefined : { minWidth: "3.5em", textAlign: "center" }}>
         {compact ? `${label}: ${pct}%` : `${pct}%`}
       </span>
       <button type="button" className="icon-btn" onClick={() => apply(step + 1)} disabled={step >= 4} aria-label={larger} title={larger}>
-        <span aria-hidden="true" style={{ fontWeight: 700, fontSize: "1.15em" }}>A+</span>
+        <span aria-hidden="true" dir="ltr" style={{ fontWeight: 700, fontSize: "1.15em" }}>A+</span>
       </button>
     </div>
   );
