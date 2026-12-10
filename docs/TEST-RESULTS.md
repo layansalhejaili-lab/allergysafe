@@ -17,7 +17,8 @@ Only checks that were actually run are listed as passed.
 | Check | Result |
 |---|---|
 | `tsc`, `npm run build`, `npm run build:offline` | Pass |
-| `npm test` | **65 / 65 pass** (6 new in `src/lib/recipe/url.test.ts`: TikTok full/short/mobile links, 7 other platforms, look-alike sites not blocked, EN/AR message for every platform, broken link still `invalid_url`, F2 labels) |
+| `npm test` (unit tests, `src/`) | **63 / 63 pass**, in 4 test files. 6 tests are new in `src/lib/recipe/url.test.ts`: TikTok full/short/mobile links, 7 other platforms, look-alike sites not blocked, EN/AR message for every platform, broken link still `invalid_url`, F2 labels |
+| Live recipe-link checks (`scripts/check-urls.live.ts`, `scripts/arabic.live.ts`) | **2 / 2 pass**. These are separate from `npm test`: they fetch real recipe websites, so their results depend on those sites and the network. Run with `npm run check:urls`. *Correction (10 Dec 2026): this row previously said “`npm test` 65 / 65”, which counted the 63 unit tests and these 2 live checks together.* |
 
 **Live Production, https://allergysafe-mocha.vercel.app** (pseudonymous test profile “U-test”; headless Chrome and the built-in browser):
 
